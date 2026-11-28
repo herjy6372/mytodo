@@ -43,7 +43,7 @@
 - **그래프형 목록** — 큰 글씨에서 날짜 라벨이 겹치던 문제 수정 (월별 라벨은 26.11처럼 짧게 표시)
 - **날짜형 목록** — 큰 글씨에서 달력 요일 줄이 잘리던 문제 수정
 
-이전 버전의 변경 내역은 [PORTFOLIO.md](PORTFOLIO.md)의 업데이트 내역과 [업데이트 내역 Excel](docs/update_history.xlsx)에 정리되어 있습니다.
+이전 버전의 변경 내역은 [업데이트 내역 Excel](docs/update_history.xlsx)에 정리되어 있습니다.
 
 ## 기술 스택
 
@@ -58,7 +58,7 @@
 | 빌드 · 보안 | R8 코드 축소·난독화, Dart 난독화(`--obfuscate`) |
 | 기타 | http, package_info_plus |
 
-자세한 개발 내용은 [PORTFOLIO.md](PORTFOLIO.md)에 정리되어 있습니다.
+자세한 개발 내용과 버전별 업데이트 내역은 [PORTFOLIO.md](PORTFOLIO.md)에 정리되어 있습니다.
 다른 프로젝트와 함께 [포트폴리오 사이트](https://herjy6372.github.io/portfolio/)에서도 볼 수 있습니다.
 만들면서 해결한 문제(등급별 권한, R8 난독화, 홈 화면 위젯)는 [개발 블로그](https://herjy6372.github.io/blog/ko/projects/mytodo/)에 글로 정리했습니다.
 
