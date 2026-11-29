@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 class AppNotification {
   AppNotification({
@@ -99,6 +100,33 @@ class NotificationRepository {
         .where('read', isEqualTo: false)
         .snapshots()
         .map((s) => s.docs.length);
+  }
+
+  /// 회원 탈퇴 시 [uid] 와 관련된 알림을 모두 삭제합니다.
+  /// - 본인이 받은 알림 (targetId == uid)
+  /// - 본인에 관한 관리자 알림 (extra.uid == uid)
+  static Future<void> deleteAllAbout(String uid) async {
+    final queries = [
+      _col.where('targetId', isEqualTo: uid),
+      _col.where('extra.uid', isEqualTo: uid),
+    ];
+    for (final q in queries) {
+      try {
+        final snap = await q.get();
+        final docs = snap.docs;
+        // Firestore batch 는 최대 500건이므로 나눠서 커밋
+        for (var i = 0; i < docs.length; i += 450) {
+          final batch = FirebaseFirestore.instance.batch();
+          for (final doc in docs.skip(i).take(450)) {
+            batch.delete(doc.reference);
+          }
+          await batch.commit();
+        }
+      } catch (e) {
+        // 한 쪽이 실패해도 탈퇴는 계속 진행
+        debugPrint('알림 삭제 실패: $e');
+      }
+    }
   }
 
   static Future<void> markRead(String docId) async {

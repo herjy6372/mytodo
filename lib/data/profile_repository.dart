@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/private_config.dart';
 import '../models/user_profile.dart';
 import 'auth_repository.dart';
+import 'notification_repository.dart';
 
 /// 프로필 저장소. Firestore users/{uid} 문서를 관리합니다.
 /// 인증 상태가 바뀌면 자동으로 프로필을 로드/생성합니다.
@@ -433,6 +434,22 @@ class ProfileRepository extends ChangeNotifier {
     try {
       await _db.collection('parent_consents').doc(uid).delete();
     } catch (_) {}
+
+    // 4-1. 등급(Pro) 신청 내역 삭제 — 이메일이 담겨 있으므로 함께 파기
+    try {
+      final reqs = await _db
+          .collection('pro_requests')
+          .where('uid', isEqualTo: uid)
+          .get();
+      for (final d in reqs.docs) {
+        await d.reference.delete();
+      }
+    } catch (e) {
+      debugPrint('pro_requests 삭제 실패: $e');
+    }
+
+    // 4-2. 앱 내 알림 삭제 (본인이 받은 알림 + 본인에 관한 관리자 알림)
+    await NotificationRepository.deleteAllAbout(uid);
 
     // 5. 로컬 프로필 사진 삭제
     try {

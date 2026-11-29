@@ -101,7 +101,9 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (isLoggedIn() && resource.data.uid == request.auth.uid);
       allow update: if isAdmin();
-      allow delete: if isAdmin();
+      // 회원 탈퇴 시 본인 신청 내역 삭제 허용
+      allow delete: if isAdmin()
+        || (isLoggedIn() && resource.data.uid == request.auth.uid);
     }
 
     // ── 보호자 동의 (parent_consents) ───────────────────────────────────
@@ -130,9 +132,11 @@ service cloud.firestore {
     // - 본인 알림(targetId == uid): 읽기·업데이트 가능
     // - 관리자 알림(targetId == 'ADMIN'): ADMIN 만 읽기·업데이트 가능
     // - 알림 생성: 로그인한 사용자 누구나 허용 (신청/승인 흐름에서 작성)
+    // - 회원 탈퇴: 본인 알림과 본인에 관한 알림(extra.uid == uid) 조회·삭제 허용
     match /notifications/{notifId} {
       allow read: if isLoggedIn() && (
         resource.data.targetId == request.auth.uid ||
+        resource.data.extra.uid == request.auth.uid ||
         (resource.data.targetId == 'ADMIN' && isAdmin())
       );
       allow create: if isLoggedIn();
@@ -140,7 +144,10 @@ service cloud.firestore {
         resource.data.targetId == request.auth.uid ||
         (resource.data.targetId == 'ADMIN' && isAdmin())
       );
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || (isLoggedIn() && (
+        resource.data.targetId == request.auth.uid ||
+        resource.data.extra.uid == request.auth.uid
+      ));
     }
   }
 }
