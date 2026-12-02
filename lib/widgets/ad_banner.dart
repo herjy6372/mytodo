@@ -4,7 +4,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../data/profile_repository.dart';
 import '../services/ad_service.dart';
 
-/// 화면 너비에 맞춘 적응형 배너 광고.
+/// 하단 표준 배너 광고 (320×50).
+/// 대형 적응형 배너는 화면을 너무 많이 가려서, 고정 높이 50 배너를 씁니다.
 /// 광고를 보여주지 않는 등급이거나 광고를 못 불러오면 공간을 차지하지 않습니다.
 class AdBanner extends StatefulWidget {
   const AdBanner({super.key, required this.adUnitId});
@@ -19,7 +20,6 @@ class _AdBannerState extends State<AdBanner> {
   final _profile = ProfileRepository.instance;
   BannerAd? _ad;
   bool _loaded = false;
-  int? _loadedWidth;
 
   @override
   void initState() {
@@ -56,23 +56,13 @@ class _AdBannerState extends State<AdBanner> {
     _ad?.dispose();
     _ad = null;
     _loaded = false;
-    _loadedWidth = null;
   }
 
-  Future<void> _loadIfNeeded() async {
-    if (!AdService.instance.shouldShowAds) return;
-    final width = MediaQuery.sizeOf(context).width.truncate();
-    if (_ad != null && _loadedWidth == width) return;
-
-    final size =
-        await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
-    if (!mounted || size == null) return;
-
-    _disposeAd();
-    _loadedWidth = width;
+  void _loadIfNeeded() {
+    if (!AdService.instance.shouldShowAds || _ad != null) return;
     _ad = BannerAd(
       adUnitId: widget.adUnitId,
-      size: size,
+      size: AdSize.banner,
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (_) {
@@ -94,10 +84,13 @@ class _AdBannerState extends State<AdBanner> {
     if (!AdService.instance.shouldShowAds || ad == null || !_loaded) {
       return const SizedBox.shrink();
     }
-    return SizedBox(
-      width: ad.size.width.toDouble(),
-      height: ad.size.height.toDouble(),
-      child: AdWidget(ad: ad),
+    return Center(
+      heightFactor: 1,
+      child: SizedBox(
+        width: ad.size.width.toDouble(),
+        height: ad.size.height.toDouble(),
+        child: AdWidget(ad: ad),
+      ),
     );
   }
 }
