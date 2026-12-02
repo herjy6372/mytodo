@@ -238,17 +238,22 @@ class NotificationService {
     } catch (e) {
       // 정확 알람 권한이 없으면 inexact 로 폴백.
       debugPrint('정확 알람 예약 실패, inexact로 재시도: $e');
-      await _plugin.zonedSchedule(
-        _idOf(todo.id),
-        '${todo.title} 시간이에요',
-        body.toString(),
-        scheduled,
-        _todoDetails,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-        payload: todo.id,
-      );
+      try {
+        await _plugin.zonedSchedule(
+          _idOf(todo.id),
+          '${todo.title} 시간이에요',
+          body.toString(),
+          scheduled,
+          _todoDetails,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          payload: todo.id,
+        );
+      } catch (e2) {
+        // 알림 권한이 없으면(iOS에서 '허용 안 함' 등) 예약을 건너뜀
+        debugPrint('알림 예약 건너뜀: $e2');
+      }
     }
   }
 

@@ -302,18 +302,23 @@ class DailyNotificationService extends ChangeNotifier {
       );
     } catch (e) {
       debugPrint('DailyNotification: 주간 정확 알람 실패, inexact 재시도: $e');
-      await _plugin.zonedSchedule(
-        DailyNotifSlot.weeklySummary.id,
-        '📊 주간 요약',
-        body,
-        scheduled,
-        details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-        payload: 'weekly_summary',
-      );
+      try {
+        await _plugin.zonedSchedule(
+          DailyNotifSlot.weeklySummary.id,
+          '📊 주간 요약',
+          body,
+          scheduled,
+          details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+          payload: 'weekly_summary',
+        );
+      } catch (e2) {
+        // 알림 권한이 없으면(iOS에서 '허용 안 함' 등) 예약을 건너뜀
+        debugPrint('알림 예약 건너뜀: $e2');
+      }
     }
   }
 
@@ -410,13 +415,18 @@ class DailyNotificationService extends ChangeNotifier {
       );
     } catch (e) {
       debugPrint('DailyNotification: 정확 알람 실패, inexact 재시도: $e');
-      await _plugin.zonedSchedule(
-        id, title, body, scheduled, details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-        matchDateTimeComponents: DateTimeComponents.time,
-      );
+      try {
+        await _plugin.zonedSchedule(
+          id, title, body, scheduled, details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          matchDateTimeComponents: DateTimeComponents.time,
+        );
+      } catch (e2) {
+        // 알림 권한이 없으면(iOS에서 '허용 안 함' 등) 예약을 건너뜀
+        debugPrint('알림 예약 건너뜀: $e2');
+      }
     }
   }
 
