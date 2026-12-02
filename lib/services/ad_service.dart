@@ -148,18 +148,26 @@ class AdService extends ChangeNotifier {
   }
 
   /// 홈 화면 하단 배너 광고 단위 ID.
-  /// Android: debug 빌드는 테스트 광고, release 빌드는 실제 광고.
-  /// iOS: 아직 Google 테스트 ID — 실제 ID를 받으면 교체하세요.
-  String get homeBannerId => Platform.isAndroid
-      ? (kDebugMode
-          ? 'ca-app-pub-3940256099942544/9214589741' // 테스트
-          : 'ca-app-pub-7570680889732004/5486637999') // 홈 하단 배너
-      : 'ca-app-pub-3940256099942544/2435281174';
+  /// debug 빌드는 Google 테스트 광고, release 빌드는 실제 광고.
+  String get homeBannerId => _bannerId(
+        android: 'ca-app-pub-7570680889732004/5486637999',
+        ios: 'ca-app-pub-7570680889732004/2419948960',
+      );
 
-  /// 할 일 목록 하단 배너 광고 단위 ID. (Android/iOS 구분은 위와 같음)
-  String get todoListBannerId => Platform.isAndroid
-      ? (kDebugMode
-          ? 'ca-app-pub-3940256099942544/9214589741' // 테스트
-          : 'ca-app-pub-7570680889732004/5889962671') // 할 일 목록 배너
-      : 'ca-app-pub-3940256099942544/2435281174';
+  /// 할 일 목록 하단 배너 광고 단위 ID.
+  String get todoListBannerId => _bannerId(
+        android: 'ca-app-pub-7570680889732004/5889962671',
+        ios: 'ca-app-pub-7570680889732004/8302383922',
+      );
+
+  /// 개발 중 자기 광고 노출·클릭으로 AdMob 정책을 위반하지 않도록
+  /// debug 빌드에서는 Google 테스트 배너 ID를 씁니다.
+  String _bannerId({required String android, required String ios}) {
+    if (kDebugMode) {
+      return Platform.isAndroid
+          ? 'ca-app-pub-3940256099942544/9214589741' // Android 테스트
+          : 'ca-app-pub-3940256099942544/2435281174'; // iOS 테스트
+    }
+    return Platform.isAndroid ? android : ios;
+  }
 }
