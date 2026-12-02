@@ -37,10 +37,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
         // ⚠️ 플레이 스토어는 com.example.* 패키지명을 거부합니다.
         // 실제 출시 전에 본인 소유 도메인 기반(예: com.terablack.mytodo)으로
@@ -103,6 +99,12 @@ gradle.taskGraph.whenReady {
             |     ⚠️ 디버그 키는 공개된 키이므로 이 빌드는 Play Store 에 업로드할 수 없습니다.
             """.trimMargin()
         )
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

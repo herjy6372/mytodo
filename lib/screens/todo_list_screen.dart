@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../data/todo_repository.dart';
 import '../models/todo.dart';
+import '../services/ad_service.dart';
+import '../widgets/ad_banner.dart';
 import '../widgets/rounded_todo_tile.dart';
 import 'todo_edit_screen.dart';
 import '../widgets/undo_snackbar.dart';
@@ -85,6 +87,10 @@ class _TodoListScreenState extends State<TodoListScreen> {
             ),
           ],
         ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: AdBanner(adUnitId: AdService.instance.todoListBannerId),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openEdit(),

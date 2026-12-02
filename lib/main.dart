@@ -29,6 +29,7 @@ import 'screens/timer_screen.dart';
 import 'screens/todo_list_screen.dart';
 import 'screens/weekly_summary_screen.dart';
 import 'screens/world_clock_screen.dart';
+import 'services/ad_service.dart';
 import 'services/alarm_ring_service.dart';
 import 'services/daily_notification_service.dart';
 import 'services/notification_service.dart';
@@ -75,6 +76,7 @@ Future<void> main() async {
   await ThemeRepository.instance.load();
   await HomeMenuRepository.instance.load();
   await LanguageRepository.instance.load();
+  await AdService.instance.init();
 
   // 할 일·기분·가계부 데이터 변경 시 일일 알림 재예약
   void rescheduleDaily() {
