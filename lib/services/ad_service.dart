@@ -148,14 +148,18 @@ class AdService extends ChangeNotifier {
   }
 
   /// 홈 화면 하단 배너 광고 단위 ID.
-  /// 지금은 Google 공식 테스트 ID — 출시 전 AdMob에서 받은 실제 ID로 교체하세요.
+  /// Android: debug 빌드는 테스트 광고, release 빌드는 실제 광고.
+  /// iOS: 아직 Google 테스트 ID — 실제 ID를 받으면 교체하세요.
   String get homeBannerId => Platform.isAndroid
-      ? 'ca-app-pub-3940256099942544/9214589741'
+      ? (kDebugMode
+          ? 'ca-app-pub-3940256099942544/9214589741' // 테스트
+          : 'ca-app-pub-7570680889732004/5486637999') // 홈 하단 배너
       : 'ca-app-pub-3940256099942544/2435281174';
 
-  /// 할 일 목록 하단 배너 광고 단위 ID.
-  /// 지금은 Google 공식 테스트 ID — 출시 전 AdMob에서 받은 실제 ID로 교체하세요.
+  /// 할 일 목록 하단 배너 광고 단위 ID. (Android/iOS 구분은 위와 같음)
   String get todoListBannerId => Platform.isAndroid
-      ? 'ca-app-pub-3940256099942544/9214589741'
+      ? (kDebugMode
+          ? 'ca-app-pub-3940256099942544/9214589741' // 테스트
+          : 'ca-app-pub-7570680889732004/5889962671') // 할 일 목록 배너
       : 'ca-app-pub-3940256099942544/2435281174';
 }
