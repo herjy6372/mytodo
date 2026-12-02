@@ -254,3 +254,4 @@ lib/
 - **시즌 아이콘** — 기존 보라색 체크리스트 아이콘은 그대로 두고, 카드 모서리에 산타 모자와 배경 눈송이를 더한 크리스마스 버전으로 교체. Pillow 스크립트로 원본 위에 덧그려 `flutter_launcher_icons`·`flutter_native_splash`로 Android 적응형 아이콘·iOS 앱 아이콘·시작 화면을 다시 생성하고, Play 스토어 아이콘(512px)도 같은 그림으로 교체
 - **생성 도구 부작용 정리** — 아이콘 생성 도구가 iOS 위젯 확장의 배경색 설정(`ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME`)과 `Info.plist` 들여쓰기를 바꾸는 것을 확인하고 되돌림
 - **표준 배너** — 화면 너비 맞춤 적응형 배너 대신 320×50 표준 배너(`AdSize.banner`)로 바꿔 화면을 덜 가리도록 함
+- **출시** — 버전 `1.6.6+46`으로 난독화한 App Bundle을 비공개 테스트(Alpha) 트랙에 올려 Google 검토를 통과해 테스터에게 출시 완료
