@@ -51,6 +51,8 @@
 	<string>프로필 사진 저장을 위해 사진 보관함 접근 권한이 필요합니다.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>프로필 사진 변경을 위해 사진 보관함 접근 권한이 필요합니다.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>허용하면 관심사에 맞는 광고가 표시됩니다. 허용하지 않아도 앱은 그대로 쓸 수 있고, 일반 광고가 표시됩니다.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

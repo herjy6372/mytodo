@@ -12,6 +12,7 @@ import '../data/notification_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../data/todo_repository.dart';
 import '../models/user_profile.dart';
+import '../services/ad_service.dart';
 import '../services/daily_notification_service.dart';
 import '../services/notification_service.dart';
 import '../services/sync_service.dart' show SyncService, BackupMeta;
@@ -755,6 +756,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     koUrl: 'https://herjy6372.github.io/todolist/terms.html',
                     enUrl: 'https://herjy6372.github.io/todolist/terms_en.html',
                     onOpen: _openUrl,
+                  ),
+                  // 동의 팝업이 필요한 지역(유럽 등) 사용자만 표시
+                  ListenableBuilder(
+                    listenable: AdService.instance,
+                    builder: (context, _) {
+                      if (!AdService.instance.privacyOptionsRequired) {
+                        return const SizedBox.shrink();
+                      }
+                      return Column(
+                        children: [
+                          Divider(height: 1, color: scheme.outlineVariant),
+                          _SettingTapRow(
+                            color: const Color(0xFFE17055),
+                            icon: Icons.ads_click_rounded,
+                            title: l.settingsAdPrivacyTitle,
+                            subtitle: l.settingsAdPrivacySubtitle,
+                            onTap: AdService.instance.showPrivacyOptions,
+                          ),
+                        ],
+                      );
+                    },
                   ),
                   Divider(height: 1, color: scheme.outlineVariant),
                   _SettingTapRow(

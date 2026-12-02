@@ -76,7 +76,6 @@ Future<void> main() async {
   await ThemeRepository.instance.load();
   await HomeMenuRepository.instance.load();
   await LanguageRepository.instance.load();
-  await AdService.instance.init();
 
   // 할 일·기분·가계부 데이터 변경 시 일일 알림 재예약
   void rescheduleDaily() {
@@ -93,6 +92,11 @@ Future<void> main() async {
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   runApp(MyTodoApp(navigatorKey: navigatorKey));
+
+  // 광고 동의 팝업(UMP)·iOS 추적 허용 팝업(ATT)은 화면이 뜬 뒤에 띄워야 함
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    AdService.instance.init();
+  });
 
   // 홈 화면 위젯 연결 (Android). 위젯을 누르면 해당 화면으로 이동.
   await WidgetService.init(navigatorKey, (screen) {

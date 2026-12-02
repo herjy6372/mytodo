@@ -239,6 +239,8 @@ class AppLocalizations {
 
   String get settingsPrivacyTitle      => _t('개인정보 처리방침', 'Privacy Policy', 'プライバシーポリシー', 'Patakaran sa Privacy', 'Chính sách Quyền riêng tư');
   String get settingsPrivacySubtitle   => _t('수집 항목, 보관 기간, 이용 목적 안내', 'Data collection, retention & purposes', '収集項目・保存期間・利用目的の案内', 'Mga detalye ng koleksyon ng data', 'Thông tin thu thập, lưu giữ và mục đích sử dụng');
+  String get settingsAdPrivacyTitle    => _t('광고 개인정보 설정', 'Ad Privacy Settings', '広告のプライバシー設定', 'Mga Setting sa Privacy ng Ad', 'Cài đặt quyền riêng tư quảng cáo');
+  String get settingsAdPrivacySubtitle => _t('맞춤 광고 동의를 다시 선택', 'Change your personalized ads consent', 'パーソナライズ広告の同意を変更', 'Baguhin ang pahintulot sa personalized na ad', 'Thay đổi đồng ý quảng cáo cá nhân hóa');
   String get settingsTermsTitle        => _t('이용약관', 'Terms of Service', '利用規約', 'Mga Tuntunin ng Serbisyo', 'Điều khoản Dịch vụ');
   String get settingsTermsSubtitle     => _t('서비스 이용 규칙 및 책임 한계', 'Service rules & limitation of liability', 'ご利用ルールと責任の制限', 'Mga panuntunan sa paggamit ng serbisyo', 'Quy tắc sử dụng dịch vụ và giới hạn trách nhiệm');
   String get settingsPolicyKo          => _t('🇰🇷 한국어', '🇰🇷 한국어', '🇰🇷 한국어', '🇰🇷 한국어', '🇰🇷 한국어');

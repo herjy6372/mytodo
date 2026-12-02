@@ -24,7 +24,8 @@ class _AdBannerState extends State<AdBanner> {
   @override
   void initState() {
     super.initState();
-    _profile.addListener(_onProfileChange);
+    _profile.addListener(_onChange);
+    AdService.instance.addListener(_onChange);
   }
 
   @override
@@ -35,13 +36,14 @@ class _AdBannerState extends State<AdBanner> {
 
   @override
   void dispose() {
-    _profile.removeListener(_onProfileChange);
+    _profile.removeListener(_onChange);
+    AdService.instance.removeListener(_onChange);
     _ad?.dispose();
     super.dispose();
   }
 
-  /// 로그인·등급 변경 시 광고를 붙이거나 치웁니다.
-  void _onProfileChange() {
+  /// 로그인·등급 변경, 광고 준비 완료 시 광고를 붙이거나 치웁니다.
+  void _onChange() {
     if (!AdService.instance.shouldShowAds) {
       _disposeAd();
     } else {

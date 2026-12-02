@@ -14,7 +14,9 @@ import '../data/todo_repository.dart';
 import '../models/parent_consent.dart';
 import '../models/user_profile.dart';
 import '../models/todo.dart';
+import '../services/ad_service.dart';
 import '../services/permission_service.dart';
+import '../widgets/ad_banner.dart';
 import '../widgets/home_menu_items.dart';
 import '../widgets/keep_words.dart';
 import '../widgets/rounded_menu_button.dart';
@@ -357,6 +359,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return Scaffold(
+      // 하단 배너 광고 — 로그인하지 않은 사용자도 보는 화면 (등급별 숨김은 AdService)
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: AdBanner(adUnitId: AdService.instance.homeBannerId),
+      ),
       // 어디서든 한 번에 할 일 추가
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addTodo,
