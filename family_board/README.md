@@ -39,17 +39,35 @@ python3 -m http.server 8080
 
 ## 가족 모두의 기기에서 함께 쓰기 (Firebase 연결)
 
-이미 쓰고 있는 Firebase 프로젝트(todolist-4f9ef)를 그대로 써도 되고, 새 프로젝트를 만들어도 됩니다.
+**가족 보드 전용 Firebase 프로젝트를 새로 만드는 것을 권장해요.** 이 앱은 익명 로그인을 쓰는데,
+나의 할 일 앱 프로젝트(todolist-4f9ef)에서 익명 로그인을 켜면 그 프로젝트의 `isLoggedIn()` 규칙
+(알림 만들기 등)도 익명 사용자에게 열리기 때문이에요. 무료(Spark) 요금제로 충분해요.
 
-1. **웹 앱 등록** — Firebase 콘솔 → 프로젝트 설정 → 일반 → 내 앱 → `</>`(웹) 추가 → 나온 `firebaseConfig` 값을 `family_board/firebase-config.js`에 붙여 넣기
-2. **익명 로그인 켜기** — Authentication → 로그인 방법 → 익명 → 사용
-3. **보안 규칙 추가** — `firestore.rules.family.example`의 블록을 지금 쓰는 Firestore 규칙에 붙여 넣고 게시
-4. **올리기** — 아래 중 하나
-   - Firebase Hosting: 이 폴더를 hosting `public`으로 지정해 `firebase deploy --only hosting`
-   - GitHub Pages, Netlify, Vercel 등 정적 호스팅에 `family_board` 폴더 그대로 올리기 (HTTPS 필요)
+1. **프로젝트 만들기** — [Firebase 콘솔](https://console.firebase.google.com) → 프로젝트 추가 (예: `family-board`)
+2. **Firestore 만들기** — Build → Firestore Database → 데이터베이스 만들기 → 위치 `asia-northeast3 (서울)` → 프로덕션 모드
+3. **익명 로그인 켜기** — Build → Authentication → 시작하기 → 로그인 방법 → 익명 → 사용 설정
+4. **웹 앱 등록** — 프로젝트 설정 → 일반 → 내 앱 → `</>` → 앱 닉네임 입력(Hosting 체크는 선택) → 나온 `firebaseConfig` 값을 `firebase-config.js`에 붙여 넣기
+5. **규칙과 사이트 올리기** — 이 폴더에서
+
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   firebase use --add            # 1번에서 만든 프로젝트 선택
+   firebase deploy               # firestore.rules + 사이트(Hosting) 함께 배포
+   ```
+
+   배포가 끝나면 `https://<프로젝트ID>.web.app` 주소가 나와요. 이 주소를 가족 기기에서 열면 됩니다.
+   (GitHub Pages·Netlify 같은 다른 정적 호스팅에 올려도 되지만, 그때도 규칙은 `firebase deploy --only firestore:rules`로 올려 주세요.)
+
+`firebase-config.js`의 값은 비밀번호가 아니라 웹 페이지에 공개되는 식별자라 저장소에 넣어도 괜찮아요.
+보안은 `firestore.rules`가 맡습니다: 가족 코드(8자리)를 아는 사람만 그 보드를 읽고 쓸 수 있고, 목록 조회와 삭제는 막혀 있어요.
 
 연결되면 데이터는 Firestore `familyBoards/{가족코드}` 문서 하나에 저장되고, 누가 바꾸든 모든 기기 화면에 바로 반영됩니다.
 바뀐 항목만 골라 저장하므로 두 사람이 동시에 다른 내용을 바꿔도 서로 덮어쓰지 않아요.
+설정 탭 맨 아래에 `☁️ 가족과 실시간 동기화 중`이 보이면 연결된 거예요.
+
+> 같은 프로젝트(todolist-4f9ef)를 꼭 쓰고 싶다면 `firestore.rules.family.example`의 블록만 기존 규칙에 붙여 넣으세요.
+> 이때는 위의 익명 로그인 영향을 먼저 검토해야 해요.
 
 ### 가족 초대
 
@@ -72,7 +90,9 @@ family_board/
 ├── js/store.js                 저장소(Firestore 또는 이 기기)
 ├── js/util.js                  날짜·시간·한국어 조사 도우미
 ├── firebase-config.js          Firebase 웹 설정 (비우면 이 기기 모드)
-├── firestore.rules.family.example
+├── firestore.rules             전용 프로젝트용 보안 규칙
+├── firebase.json               firebase deploy 설정(규칙 + Hosting)
+├── firestore.rules.family.example  기존 프로젝트에 붙일 때 쓰는 규칙 블록
 ├── manifest.webmanifest, sw.js 홈 화면 추가·오프라인 열기
 └── icons/
 ```

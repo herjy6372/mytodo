@@ -134,7 +134,10 @@ function connect(code) {
   $('#view').innerHTML = `<div class="loading">가족 보드를 불러오는 중…</div>`;
   S.unsub = store.subscribe(code, (data, err) => {
     if (err) {
-      $('#view').innerHTML = `<div class="loading">보드를 불러오지 못했어요.<br><small>${esc(err.message)}</small></div>`;
+      const denied = err.code === 'permission-denied';
+      $('#view').innerHTML = `<div class="loading">보드를 불러오지 못했어요.<br>
+        <small>${denied ? 'Firestore 보안 규칙을 확인해 주세요 (family_board/firestore.rules).' : esc(err.message)}</small><br><br>
+        <button class="btn ghost" data-act="leave">처음 화면으로</button></div>`;
       return;
     }
     if (data === null) {
@@ -690,7 +693,8 @@ function renderSettings() {
         (아이폰·아이패드: 공유 버튼 → 홈 화면에 추가 / 갤럭시: 메뉴 ⋮ → 홈 화면에 추가)</p>
       <button class="btn ghost danger full" data-act="leave">이 기기에서 가족 보드 나가기</button>
     </section>
-    <p class="muted small center">언제 와요? · ${local ? '이 기기에 저장 중' : '가족과 실시간 동기화 중'}</p>
+    <p class="muted small center">언제 와요? · ${local ? '이 기기에 저장 중' : '☁️ 가족과 실시간 동기화 중'}
+      ${store.initError ? `<br>⚠️ Firebase에 연결하지 못했어요: ${esc(store.initError.code || store.initError.message)}` : ''}</p>
   </div>`;
 }
 

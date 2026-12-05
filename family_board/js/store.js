@@ -127,7 +127,7 @@ export const store = {
     return isDemoCode(code) ? local : this.impl;
   },
   async init() {
-    if (!firebaseConfig?.apiKey || !firebaseConfig?.projectId) return;
+    if (!firebaseConfig?.apiKey || !firebaseConfig?.projectId || !firebaseConfig?.appId) return;
     try {
       const [appMod, fs, authMod] = await Promise.all([
         import(`${SDK}/firebase-app.js`),
