@@ -1,13 +1,11 @@
-// 가족끼리 여러 기기에서 함께 쓰려면 Firebase 웹 앱 설정값을 붙여 넣으세요.
-// Firebase 콘솔 → 프로젝트 설정 → 일반 → 내 앱 → 웹 앱(</>) 추가 → 'SDK 설정 및 구성'의 firebaseConfig
-//
-// 비워 두면 '이 기기에만 저장' 모드로 동작합니다(같은 기기에서만 보드가 보여요).
-// 자세한 순서는 family_board/README.md 를 참고하세요.
+// 가족 보드 전용 Firebase 프로젝트(family-board-f3dfe)의 웹 앱 설정
+// 이 값은 비밀번호가 아니라 웹 페이지에 공개되는 식별자예요. 보안은 firestore.rules 가 맡습니다.
+// 비워 두면 '이 기기에만 저장' 모드로 동작합니다.
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyAMyZI77q40PhyIC1NykTKCnzwtEyTM-8I',
+  authDomain: 'family-board-f3dfe.firebaseapp.com',
+  projectId: 'family-board-f3dfe',
+  storageBucket: 'family-board-f3dfe.firebasestorage.app',
+  messagingSenderId: '788925268172',
+  appId: '1:788925268172:web:ff3187b8d9c1af31334269',
 };
