@@ -18,8 +18,9 @@
 | versionName | `pubspec.yaml: 1.0.0+1` | 베타 첫 빌드는 `1.0.0+1` 그대로 OK |
 | 업로드 키 | 없음 | 1번 단계에서 생성 |
 | Firebase 앱 등록 | `com.example.mytodo` 로 등록됨 | applicationId 바꾸면 재등록 필요 |
-| 개인정보 처리방침 URL | 노션 링크 보유 | 그대로 사용 가능 |
+| 개인정보 처리방침 URL | GitHub Pages (`herjy6372/todolist` 저장소) | 앱 설정 화면 링크와 같은 주소 사용 |
 | 아이콘 / 피쳐 그래픽 | `store/` 폴더에 생성됨 | 그대로 업로드 |
+| AdMob 광고 ID | Android 실제 ID 적용됨 | 8번 항목 참고 |
 
 ---
 
@@ -144,15 +145,23 @@ build/app/outputs/bundle/release/app-release.aab
 
 다음 항목을 모두 작성:
 
-- **개인정보처리방침 URL**: `https://www.notion.so/herjy6372/350255869d0a80ad8ed8e72cc2e05cf2?source=copy_link`
+- **개인정보처리방침 URL**: `https://herjy6372.github.io/todolist/index.html`  
+  (영어판: `https://herjy6372.github.io/todolist/index_en.html` — AdMob GDPR 메시지에는 영어판 사용)
 - **앱 액세스 권한**: 일부 기능에 로그인 필요 (이메일/Google 로그인)
-- **광고**: 광고 없음
+- **광고**: **예, 광고 포함** (홈·할 일 목록 하단 배너, AdMob)
+- **광고 ID**: **예, 사용함** → 목적: **광고 또는 마케팅**  
+  (Google Mobile Ads SDK가 `AD_ID` 권한을 자동으로 추가하므로 반드시 "사용함"으로 신고)
 - **콘텐츠 등급**: 설문지 작성 후 자동 부여 (대부분 전체이용가)
 - **타겟층 및 콘텐츠**:
   - 대상 연령대: 13세 이상 (앱이 만 14세 이상만 가입 받으므로)
 - **뉴스 앱**: 아니오
 - **COVID-19 추적/접촉자 앱**: 해당 없음
 - **데이터 보안**: 수집하는 데이터 항목 표시 (이메일·이름·생년월일·할 일 데이터·기기 ID)
+  - 광고 관련 추가 항목 (AdMob SDK가 자동 수집):
+    - **기기 또는 기타 ID** (광고 ID): 수집 O, **제3자와 공유 O**, 목적: 광고 또는 마케팅, 사기 방지
+    - **앱 활동 → 앱 상호작용** (광고 노출·클릭): 수집 O, 공유 O, 목적: 광고 또는 마케팅, 분석
+    - **대략적인 위치** (IP 기반): 수집 O, 공유 O, 목적: 광고 또는 마케팅
+  - "전송 중 데이터 암호화": 예 / "데이터 삭제 요청 방법 제공": 예 (회원 탈퇴)
 - **정부 앱**: 아니오
 - **금융 기능**: 가계부가 있지만 외부 연동/결제 X → 해당 없음
 
@@ -237,3 +246,32 @@ build/app/outputs/bundle/release/app-release.aab
 | `keystore was tampered with, or password was incorrect` | key.properties 의 비밀번호 또는 storeFile 경로 오타 |
 | `Default FirebaseApp is not initialized` | applicationId 변경 후 `flutterfire configure` 재실행 |
 | Play Console 업로드 시 `이 키로 서명되지 않았습니다` | Play 가 이미 다른 키로 알고 있는 경우. **Play 앱 서명**(권장) 활성화 후 처음 업로드한 키가 인정됨 |
+
+---
+
+## 8. 광고(AdMob) 운영 메모
+
+### 광고 ID (`lib/services/ad_service.dart`, `android/app/src/main/AndroidManifest.xml`)
+
+| 항목 | ID |
+|---|---|
+| Android 앱 ID | `ca-app-pub-7570680889732004~1212563098` |
+| 홈 하단 배너 | `ca-app-pub-7570680889732004/5486637999` |
+| 할 일 목록 배너 | `ca-app-pub-7570680889732004/5889962671` |
+
+- **디버그 빌드(`flutter run`)는 항상 Google 테스트 광고 ID**를 씁니다. 실제 광고는 릴리스 빌드에서만 나옵니다.
+- 실제 광고가 나오는 릴리스 빌드로 테스트할 때는 **본인 광고를 절대 클릭하지 마세요** (무효 클릭 → AdMob 계정 정지 사유).
+- 광고 표시 대상: 비로그인 / 일반 등급만. 프로·베타·학생·관리자 등급은 광고 없음.
+
+### 광고 관련 Play Console · 정책 체크리스트
+1. **앱 콘텐츠 → 광고**: "예, 광고 포함"
+2. **앱 콘텐츠 → 광고 ID**: "사용함" / 광고 또는 마케팅
+3. **데이터 보안**: 위 5-2의 광고 관련 항목 추가
+4. **개인정보처리방침(GitHub `todolist` 저장소의 `index.html` / `index_en.html`)**: 광고·행태정보 조항, Google 국외 이전, 맞춤형 광고 거부 방법 — 2026-12-02 반영 완료
+5. 유럽(EEA·영국·스위스) 이용자에게는 앱 첫 실행 시 **UMP 동의 팝업**이 뜹니다. 설정 → "광고 개인정보 설정"에서 다시 변경 가능.
+   AdMob 콘솔 → **개인정보 보호 및 메시지 → 유럽 규정**에서 GDPR 메시지가 게시되어 있어야 팝업이 실제로 표시됩니다.
+
+### 정식 공개 후 할 일
+- AdMob → 앱 설정 → **앱 스토어 세부정보 → 추가**로 Play 스토어 앱 연결 (연결 전·검토 완료 전에는 광고가 거의 안 나옴)
+- **app-ads.txt**: 개발자 웹사이트 루트에 AdMob이 안내하는 한 줄을 올리고, Play Console 스토어 등록정보의 웹사이트 주소를 같은 도메인으로 설정
+- 새 광고 단위는 생성 후 광고 게재까지 최대 1시간 걸릴 수 있음
