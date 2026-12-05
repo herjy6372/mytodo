@@ -93,6 +93,12 @@ async function boot() {
   bindEvents();
   registerSW();
   await store.init();
+  if (store.initError) {
+    const c = store.initError.code || '';
+    toast(c.includes('admin-restricted') || c.includes('operation-not-allowed')
+      ? '⚠️ Firebase 익명 로그인이 꺼져 있어 이 기기에만 저장돼요'
+      : '⚠️ 가족 동기화에 연결하지 못해 이 기기에만 저장돼요', 8000);
+  }
 
   const params = new URLSearchParams(location.search);
   if (params.has('family') || params.has('demo')) history.replaceState(null, '', location.pathname + location.hash);
