@@ -461,7 +461,12 @@ class ProfileRepository extends ChangeNotifier {
       }
     } catch (_) {/* 사진 없을 수도 있음 */}
 
-    // 6. users/{uid} 프로필 문서 삭제
+    // 6. 프로필 구독을 먼저 끊은 뒤 users/{uid} 프로필 문서 삭제.
+    //    구독이 살아 있으면 "문서 없음"을 보고 _createInitial() 로 프로필을
+    //    다시 만들어, 탈퇴 뒤에도 이메일·닉네임이 서버에 남습니다.
+    _handlingUid = null;
+    await _profileSub?.cancel();
+    _profileSub = null;
     try {
       await _db.collection('users').doc(uid).delete();
     } catch (e) {
@@ -469,7 +474,13 @@ class ProfileRepository extends ChangeNotifier {
     }
 
     // 7. Firebase Auth 계정 삭제 및 Google 세션 정리
-    await user.delete();
+    try {
+      await user.delete();
+    } catch (_) {
+      // 계정 삭제에 실패하면 로그인은 유지되므로 프로필 구독을 되살림
+      await _onAuthChange(_auth.currentUser);
+      rethrow;
+    }
     try {
       await GoogleSignIn().signOut();
     } catch (_) {}

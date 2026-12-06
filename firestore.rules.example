@@ -61,7 +61,10 @@ service cloud.firestore {
           (request.auth.token.email == 'admin@example.com' && request.resource.data.role == 'ADMIN')
         )
       );
-      allow delete: if isOwner(uid) || isAdmin();
+      // 정지된 계정은 문서를 지웠다가 새로 만들어 정지를 풀 수 없도록 본인 삭제를 막음
+      allow delete: if isAdmin() || (
+        isOwner(uid) && resource.data.get('disabled', false) == false
+      );
     }
 
     // ── 할 일 동기화 (todos/{userId}/items/*) ───────────────────────────
@@ -117,21 +120,29 @@ service cloud.firestore {
     }
 
     // ── 휴대폰 번호 중복 방지 (phone_registry) ──────────────────────────
-    // - 로그인한 사용자: 존재 여부 확인(read)
-    // - 본인 uid: 등록/삭제 가능
-    // - ADMIN: 모든 항목 읽기/삭제 가능
+    // - 로그인한 사용자: 번호 하나의 등록 여부만 확인(get). 목록 조회(list)는 막아
+    //   등록된 번호 전체가 새어 나가지 않게 함
+    // - 등록: 본인 uid 로만, 다른 사람이 등록한 번호는 덮어쓸 수 없음
+    // - 삭제: 등록한 본인 또는 ADMIN
     match /phone_registry/{phone} {
-      allow read: if isLoggedIn();
-      allow create, update: if isLoggedIn()
+      allow get: if isLoggedIn();
+      allow list: if isAdmin();
+      allow create: if isLoggedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if isLoggedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid;
       allow delete: if isLoggedIn()
         && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
     // ── 앱 내 알림 (notifications) ──────────────────────────────────────
-    // - 본인 알림(targetId == uid): 읽기·업데이트 가능
-    // - 관리자 알림(targetId == 'ADMIN'): ADMIN 만 읽기·업데이트 가능
-    // - 알림 생성: 로그인한 사용자 누구나 허용 (신청/승인 흐름에서 작성)
+    // - 본인 알림(targetId == uid): 읽기, 읽음 표시
+    // - 관리자 알림(targetId == 'ADMIN'): ADMIN 만 읽기, 읽음 표시
+    // - 생성: ADMIN 은 누구에게나. 일반 사용자는 본인에 관한 관리자 알림
+    //   (targetId == 'ADMIN', extra.uid == 본인 uid)만 만들 수 있음
     // - 회원 탈퇴: 본인 알림과 본인에 관한 알림(extra.uid == uid) 조회·삭제 허용
     match /notifications/{notifId} {
       allow read: if isLoggedIn() && (
@@ -139,11 +150,22 @@ service cloud.firestore {
         resource.data.extra.uid == request.auth.uid ||
         (resource.data.targetId == 'ADMIN' && isAdmin())
       );
-      allow create: if isLoggedIn();
+      allow create: if isAdmin() || (
+        isLoggedIn() &&
+        request.resource.data.targetId == 'ADMIN' &&
+        request.resource.data.extra.uid == request.auth.uid &&
+        request.resource.data.read == false &&
+        request.resource.data.keys().hasOnly(
+          ['targetId', 'title', 'body', 'type', 'read', 'createdAt', 'extra']) &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() <= 100 &&
+        request.resource.data.body is string &&
+        request.resource.data.body.size() <= 1000
+      );
       allow update: if isLoggedIn() && (
         resource.data.targetId == request.auth.uid ||
         (resource.data.targetId == 'ADMIN' && isAdmin())
-      );
+      ) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
       allow delete: if isAdmin() || (isLoggedIn() && (
         resource.data.targetId == request.auth.uid ||
         resource.data.extra.uid == request.auth.uid
