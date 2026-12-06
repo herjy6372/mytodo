@@ -17,6 +17,12 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
 
+    // 운영자 계정: 이메일이 인증된 경우에만 인정 (Google 로그인은 항상 인증됨)
+    function isOperator() {
+      return request.auth.token.email == 'admin@example.com'
+        && request.auth.token.email_verified == true;
+    }
+
     function isAdmin() {
       return isLoggedIn() && userRole() == 'ADMIN';
     }
@@ -48,7 +54,7 @@ service cloud.firestore {
         isOwner(uid) &&
         (
           request.resource.data.role == 'NORMAL' ||
-          (request.auth.token.email == 'admin@example.com' && request.resource.data.role == 'ADMIN')
+          (isOperator() && request.resource.data.role == 'ADMIN')
         )
       );
       allow update: if isAdmin() || (
@@ -58,7 +64,7 @@ service cloud.firestore {
         (
           request.resource.data.role == resource.data.role ||
           request.resource.data.role == 'NORMAL' ||
-          (request.auth.token.email == 'admin@example.com' && request.resource.data.role == 'ADMIN')
+          (isOperator() && request.resource.data.role == 'ADMIN')
         )
       );
       // 정지된 계정은 문서를 지웠다가 새로 만들어 정지를 풀 수 없도록 본인 삭제를 막음
@@ -68,31 +74,37 @@ service cloud.firestore {
     }
 
     // ── 할 일 동기화 (todos/{userId}/items/*) ───────────────────────────
-    // BETA·ADMIN 본인만 접근 가능 (회원 탈퇴 시 본인 데이터 삭제 허용)
+    // 쓰기는 BETA·ADMIN 본인만, 읽기·삭제는 본인이면 가능 (회원 탈퇴 시 본인 데이터 삭제)
     match /todos/{userId} {
       allow delete: if isOwner(userId) || isAdmin();
       match /items/{todoId} {
-        allow read, write: if isOwner(userId) && canSync();
+        // 읽기는 본인이면 허용: 등급이 낮아진 뒤에도 탈퇴 때 예전 동기화 데이터를 찾아 지울 수 있게
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && canSync();
         allow delete: if isOwner(userId) || isAdmin();
       }
     }
 
     // ── 기분 한줄 동기화 (moods/{userId}/items/*) ───────────────────────
-    // BETA·ADMIN 본인만 접근 가능 (회원 탈퇴 시 본인 데이터 삭제 허용)
+    // 쓰기는 BETA·ADMIN 본인만, 읽기·삭제는 본인이면 가능 (회원 탈퇴 시 본인 데이터 삭제)
     match /moods/{userId} {
       allow delete: if isOwner(userId) || isAdmin();
       match /items/{moodId} {
-        allow read, write: if isOwner(userId) && canSync();
+        // 읽기는 본인이면 허용: 등급이 낮아진 뒤에도 탈퇴 때 예전 동기화 데이터를 찾아 지울 수 있게
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && canSync();
         allow delete: if isOwner(userId) || isAdmin();
       }
     }
 
     // ── 가계부 동기화 (ledger/{userId}/items/*) ─────────────────────────
-    // BETA·ADMIN 본인만 접근 가능 (회원 탈퇴 시 본인 데이터 삭제 허용)
+    // 쓰기는 BETA·ADMIN 본인만, 읽기·삭제는 본인이면 가능 (회원 탈퇴 시 본인 데이터 삭제)
     match /ledger/{userId} {
       allow delete: if isOwner(userId) || isAdmin();
       match /items/{ledgerId} {
-        allow read, write: if isOwner(userId) && canSync();
+        // 읽기는 본인이면 허용: 등급이 낮아진 뒤에도 탈퇴 때 예전 동기화 데이터를 찾아 지울 수 있게
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && canSync();
         allow delete: if isOwner(userId) || isAdmin();
       }
     }
