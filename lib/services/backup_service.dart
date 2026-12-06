@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/alarm_repository.dart';
+import '../data/cheer_repository.dart';
 import '../data/home_menu_repository.dart';
 import '../data/ledger_repository.dart';
 import '../data/memo_repository.dart';
@@ -37,6 +38,7 @@ class BackupService {
     'app_display_mode_v1',
     'app_text_size_v1',
     HomeMenuRepository.key,
+    CheerRepository.key,
   ];
   static const _listKeys = ['world_clock_cities_v1'];
 
@@ -119,6 +121,7 @@ class BackupService {
     await WorldClockRepository.instance.reload();
     await ThemeRepository.instance.reload();
     await HomeMenuRepository.instance.load();
+    await CheerRepository.instance.load();
     await WidgetService.publishAll();
   }
 }

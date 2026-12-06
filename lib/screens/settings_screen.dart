@@ -29,6 +29,7 @@ import 'pro_request_screen.dart';
 import 'profile_edit_screen.dart';
 import 'support_screen.dart';
 import 'backup_screen.dart';
+import 'cheer_settings_screen.dart';
 import 'display_settings_screen.dart';
 import 'home_menu_settings_screen.dart';
 import 'theme_settings_screen.dart';
@@ -658,6 +659,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                           builder: (_) => const HomeMenuSettingsScreen()),
+                    ),
+                  ),
+                  Divider(height: 1, color: scheme.outlineVariant),
+                  _SettingTapRow(
+                    color: const Color(0xFF2F9E44),
+                    icon: Icons.sports_baseball_rounded,
+                    title: '응원 팀',
+                    subtitle: '홈 화면 응원단 · KBO 팀 고르기, 의견 보내기',
+                    trailing: const BetaBadge(compact: true),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const CheerSettingsScreen()),
                     ),
                   ),
                   Divider(height: 1, color: scheme.outlineVariant),

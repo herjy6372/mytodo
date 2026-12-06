@@ -121,6 +121,27 @@ service cloud.firestore {
         || (isLoggedIn() && resource.data.uid == request.auth.uid);
     }
 
+    // ── 응원 애니메이션 의견 (cheer_feedback) ────────────────────────────
+    // - 로그인한 사용자: 본인 uid 로 형식·길이를 지킨 의견만 작성
+    // - 읽기·삭제: 본인(회원 탈퇴 시 삭제) 또는 ADMIN
+    match /cheer_feedback/{feedbackId} {
+      allow create: if isLoggedIn()
+        && request.resource.data.keys().hasOnly(
+          ['uid', 'team', 'message', 'youtubeUrl', 'appVersion', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.team is string
+        && request.resource.data.team.size() <= 20
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.youtubeUrl is string
+        && request.resource.data.youtubeUrl.size() <= 300
+        && request.resource.data.appVersion is string
+        && request.resource.data.appVersion.size() <= 20
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin()
+        || (isLoggedIn() && resource.data.uid == request.auth.uid);
+    }
+
     // ── 보호자 동의 (parent_consents) ───────────────────────────────────
     // - 로그인한 사용자: 본인 문서 생성/재신청/읽기/탈퇴 시 삭제
     // - ADMIN: 전체 읽기 + 상태 업데이트 (승인/거절)

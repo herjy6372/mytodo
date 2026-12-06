@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'data/auth_repository.dart';
+import 'data/cheer_repository.dart';
 import 'data/home_menu_repository.dart';
 import 'data/language_repository.dart';
 import 'data/ledger_repository.dart';
@@ -75,6 +76,7 @@ Future<void> main() async {
   await SyncService.instance.load();
   await ThemeRepository.instance.load();
   await HomeMenuRepository.instance.load();
+  await CheerRepository.instance.load();
   await LanguageRepository.instance.load();
 
   // 할 일·기분·가계부 데이터 변경 시 일일 알림 재예약

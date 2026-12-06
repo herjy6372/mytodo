@@ -17,6 +17,7 @@ import '../models/todo.dart';
 import '../services/ad_service.dart';
 import '../services/permission_service.dart';
 import '../widgets/ad_banner.dart';
+import '../widgets/cheer_banner.dart';
 import '../widgets/home_menu_items.dart';
 import '../widgets/keep_words.dart';
 import '../widgets/rounded_menu_button.dart';
@@ -29,6 +30,7 @@ import 'login_screen.dart';
 import 'memo_screen.dart';
 import 'mood_screen.dart';
 import 'onboarding_screen.dart';
+import 'cheer_settings_screen.dart';
 import 'settings_screen.dart';
 import 'support_screen.dart';
 import 'timer_screen.dart';
@@ -429,22 +431,46 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => _go(const BackupScreen()),
                   ),
                 const SizedBox(height: 8),
-                Text(
-                  greeting,
-                  style: TextStyle(
-                    color: scheme.onSurfaceVariant,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l.homeTitle,
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    color: scheme.onSurface,
-                  ),
+                // 날짜 · 제목 + 오른쪽 빈 공간에 응원단 애니메이션 (설정 → 응원 팀)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          greeting,
+                          style: TextStyle(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l.homeTitle,
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: LayoutBuilder(
+                        // 큰 글씨 등으로 자리가 좁으면 숨김
+                        builder: (context, c) => c.maxWidth < 90
+                            ? const SizedBox.shrink()
+                            : GestureDetector(
+                                onTap: () => _go(const CheerSettingsScreen()),
+                                child: const CheerBanner(height: 64),
+                              ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 // (1) 요약 카드 — 오늘/이번주/이번달

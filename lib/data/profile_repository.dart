@@ -448,6 +448,19 @@ class ProfileRepository extends ChangeNotifier {
       debugPrint('pro_requests 삭제 실패: $e');
     }
 
+    // 4-1-1. 응원 애니메이션 의견 삭제
+    try {
+      final fb = await _db
+          .collection('cheer_feedback')
+          .where('uid', isEqualTo: uid)
+          .get();
+      for (final d in fb.docs) {
+        await d.reference.delete();
+      }
+    } catch (e) {
+      debugPrint('cheer_feedback 삭제 실패: $e');
+    }
+
     // 4-2. 앱 내 알림 삭제 (본인이 받은 알림 + 본인에 관한 관리자 알림)
     await NotificationRepository.deleteAllAbout(uid);
 
