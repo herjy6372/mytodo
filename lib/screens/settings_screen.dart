@@ -10,12 +10,11 @@ import '../data/auth_repository.dart';
 import '../data/language_repository.dart';
 import '../data/notification_repository.dart';
 import '../l10n/app_localizations.dart';
-import '../data/todo_repository.dart';
 import '../models/user_profile.dart';
 import '../services/ad_service.dart';
 import '../services/daily_notification_service.dart';
 import '../services/notification_service.dart';
-import '../services/sync_service.dart' show SyncService, BackupMeta;
+import '../services/support_purchase_service.dart';
 import '../data/profile_repository.dart';
 import '../widgets/beta_badge.dart';
 import '../widgets/keep_words.dart';
@@ -28,6 +27,7 @@ import 'notifications_screen.dart';
 import 'pro_request_screen.dart';
 import 'profile_edit_screen.dart';
 import 'support_screen.dart';
+import 'ad_removal_screen.dart';
 import 'backup_screen.dart';
 import 'cheer_settings_screen.dart';
 import 'display_settings_screen.dart';
@@ -45,8 +45,9 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final _auth = AuthRepository.instance;
   final _profile = ProfileRepository.instance;
-  final _sync = SyncService.instance;
   final _daily = DailyNotificationService.instance;
+  final _support = SupportPurchaseService.instance;
+  final _ads = AdService.instance;
   String _version = '1.0.0';
   String _rawVersion = ''; // "1.0.2" 형태의 순수 버전
   String _deviceModel = '';
@@ -56,8 +57,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _auth.addListener(_onChange);
     _profile.addListener(_onChange);
-    _sync.addListener(_onChange);
     _daily.addListener(_onChange);
+    _support.addListener(_onChange);
+    _ads.addListener(_onChange);
+    _ads.prepareRewarded();
+    _support.products(); // 상품이 열려 있는지 확인
     _loadVersion();
     _loadDeviceModel();
   }
@@ -66,8 +70,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void dispose() {
     _auth.removeListener(_onChange);
     _profile.removeListener(_onChange);
-    _sync.removeListener(_onChange);
     _daily.removeListener(_onChange);
+    _support.removeListener(_onChange);
+    _ads.removeListener(_onChange);
     super.dispose();
   }
 
@@ -175,95 +180,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (ok == true) {
       await _auth.signOut();
-      await _sync.setEnabled(false);
     }
   }
 
-  Future<void> _restoreFromCloud() async {
-    // context 참조를 async gap 이전에 캡처
+  Future<void> _watchForBreak() async {
     final l = AppLocalizations.of(context);
-
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) {
-        final dl = AppLocalizations.of(ctx);
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24)),
-          title: Text(dl.settingsSyncRestoreTitle),
-          // ── 경고 메시지 (기존 파일 삭제 안내) ────────────────────
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(dl.settingsSyncRestoreConfirm),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3E0),
-                  border: Border.all(color: const Color(0xFFFFB74D)),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  dl.syncRestoreWarning,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF7A4F00),
-                    height: 1.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          actionsAlignment: MainAxisAlignment.center,
-          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          actions: [
-            Row(
-              children: [
-                // ── NO 버튼 ────────────────────────────────────────
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
-                    ),
-                    child: Text(dl.syncRestoreNo),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                // ── OK 버튼 ────────────────────────────────────────
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
-                    ),
-                    child: Text(dl.syncRestoreOk),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-    if (ok != true) return;
-    try {
-      await _sync.restoreFromCloud();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.settingsSyncRestoreSuccess)),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.settingsSyncRestoreFail(e.toString()))));
-    }
+    final ok = await _ads.watchForBreak();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok ? l.bannerBreakDone : l.bannerBreakNotDone)));
+    if (!ok) _ads.prepareRewarded();
   }
 
   Future<void> _requestNotifPermission() async {
@@ -283,24 +209,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final loggedIn = _auth.isLoggedIn;
     final role = _profile.role;
     final uid = _auth.uid;
-    // 클라우드 동기화 — Beta·Admin 전용 (Pro 제외)
-    final showSync = loggedIn && role.canSync;
-    final syncEnabled = _sync.enabled;
-    final lastSync = _sync.lastSyncedAt;
-
     final l = AppLocalizations.of(context);
-    String syncSubtitle;
-    if (!syncEnabled) {
-      syncSubtitle = l.settingsSyncOff;
-    } else if (_sync.busy) {
-      syncSubtitle = l.settingsSyncBusy;
-    } else if (lastSync != null) {
-      syncSubtitle = l.settingsSyncLast(
-          DateFormat(l.settingsSyncLastFormat, l.settingsSyncLastLocale).format(lastSync));
-    } else {
-      syncSubtitle = l.settingsSyncNever;
-    }
-
     // 구버전 여부 (1.0.x = 구버전, 1.1.x+ = 최신)
     final isOldVersion = _rawVersion.startsWith('1.0.');
 
@@ -482,119 +391,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ],
-            // ── Beta/Admin 전용: 클라우드 동기화 ──
-            if (showSync) ...[
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  _SectionLabel(l.settingsSectionSync),
-                  const SizedBox(width: 6),
-                  const BetaBadge(compact: true),
-                ],
-              ),
-              const SizedBox(height: 8),
-
-              // ── 테스트 진행 중 안내 배너 ────────────────────────────
-              _SyncTestingBanner(message: l.syncTestingNotice),
-              const SizedBox(height: 8),
-
-              _SettingCard(
-                child: Column(
-                  children: [
-                    // 동기화 스위치
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                      child: Row(
-                        children: [
-                          _CircleIcon(
-                            color: const Color(0xFF6C5CE7),
-                            icon: Icons.cloud_sync_rounded,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l.settingsSyncAuto,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  syncSubtitle,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Switch(
-                            value: syncEnabled,
-                            onChanged: (v) async {
-                              await _sync.setEnabled(v);
-                              if (v && mounted) {
-                                await _sync.syncNow(
-                                    TodoRepository.instance.todos);
-                              }
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    Divider(height: 1, color: scheme.outlineVariant),
-                    // 지금 동기화 / 복원하기
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: _sync.busy
-                                  ? null
-                                  : () => _sync.syncNow(
-                                      TodoRepository.instance.todos),
-                              icon: const Icon(Icons.backup_rounded, size: 18),
-                              label: Text(l.settingsSyncBackup),
-                              style: OutlinedButton.styleFrom(
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: _sync.busy
-                                  ? null
-                                  : _restoreFromCloud,
-                              icon: const Icon(
-                                  Icons.cloud_download_outlined,
-                                  size: 18),
-                              label: Text(l.settingsSyncRestore),
-                              style: OutlinedButton.styleFrom(
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // ── 백업 통계 카드 (백업 이력 있을 때만 표시) ──────────
-              if (_sync.backupMeta != null) ...[
-                const SizedBox(height: 10),
-                _BackupMetaCard(meta: _sync.backupMeta!),
-              ],
-            ],
             const SizedBox(height: 16),
             _SectionLabel(l.settingsSectionNotifThemeLang),
             const SizedBox(height: 8),
@@ -666,7 +462,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: const Color(0xFF2F9E44),
                     icon: Icons.sports_baseball_rounded,
                     title: '응원 팀',
-                    subtitle: '홈 화면 응원단 · KBO 팀 고르기, 의견 보내기',
+                    subtitle: '홈 화면 응원단 · KBO 팀 고르기',
                     trailing: const BetaBadge(compact: true),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
@@ -688,6 +484,69 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
+            // 광고 영상을 보고 24시간 배너 숨기기 (영상이 준비됐을 때만 표시)
+            if (_ads.canWatchForBreak || _ads.bannerHiddenUntil != null) ...[
+              _SettingCard(
+                child: _ads.bannerHiddenUntil != null
+                    ? Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            const _CircleIcon(
+                              color: Color(0xFF22B6A0),
+                              icon: Icons.check_rounded,
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(l.bannerBreakActiveTitle,
+                                      style: const TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l.bannerBreakUntil(
+                                        DateFormat(l.dateTimeFormat)
+                                            .format(_ads.bannerHiddenUntil!)),
+                                    style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: scheme.onSurfaceVariant),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : _SettingTapRow(
+                        color: const Color(0xFF22B6A0),
+                        icon: Icons.ondemand_video_rounded,
+                        title: l.bannerBreakTitle,
+                        subtitle: l.bannerBreakSubtitle,
+                        onTap: _watchForBreak,
+                      ),
+              ),
+              const SizedBox(height: 16),
+            ],
+            // 광고 제거 후원 — Play Console 에 상품이 열려 있을 때만 표시
+            // (학생 등급은 광고가 없어 제외)
+            if (_support.showMenu && role != UserRole.student) ...[
+              _SettingCard(
+                child: _SettingTapRow(
+                  color: const Color(0xFF8D6E63),
+                  icon: Icons.local_cafe_rounded,
+                  title: l.settingsAdRemovalTitle,
+                  subtitle: l.settingsAdRemovalSubtitle,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => const AdRemovalScreen()),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             const _SectionLabel('기록 백업'),
             const SizedBox(height: 8),
             _SettingCard(
@@ -1258,176 +1117,6 @@ class _DailyNotifSlotCard extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-// ─── 테스트 진행 중 안내 배너 ──────────────────────────────────────────────────
-
-class _SyncTestingBanner extends StatelessWidget {
-  const _SyncTestingBanner({required this.message});
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF3E0),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFFFB74D)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('🧪', style: TextStyle(fontSize: 16)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: Color(0xFF7A4F00),
-                height: 1.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─── 백업 통계 카드 ────────────────────────────────────────────────────────────
-
-class _BackupMetaCard extends StatelessWidget {
-  const _BackupMetaCard({required this.meta});
-  final BackupMeta meta;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final dateStr = DateFormat(
-      l.syncBackupDateFormat,
-      l.syncBackupDateLocale,
-    ).format(meta.date);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: scheme.primary.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: scheme.primary.withValues(alpha: 0.18)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── 헤더 ────────────────────────────────────────────────
-          Row(
-            children: [
-              Icon(Icons.cloud_done_rounded,
-                  size: 18, color: scheme.primary),
-              const SizedBox(width: 6),
-              Text(
-                l.syncBackupMetaTitle,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: scheme.primary,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                dateStr,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          // ── 항목 수 ──────────────────────────────────────────────
-          Row(
-            children: [
-              _MetaChip(
-                emoji: '✅',
-                label: l.syncBackupTodos,
-                count: l.syncBackupCount(meta.todosCount),
-                color: scheme.primary,
-              ),
-              const SizedBox(width: 8),
-              _MetaChip(
-                emoji: '😊',
-                label: l.syncBackupMoods,
-                count: l.syncBackupCount(meta.moodsCount),
-                color: const Color(0xFF22B6A0),
-              ),
-              const SizedBox(width: 8),
-              _MetaChip(
-                emoji: '💰',
-                label: l.syncBackupLedger,
-                count: l.syncBackupCount(meta.ledgerCount),
-                color: const Color(0xFFFF8C42),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({
-    required this.emoji,
-    required this.label,
-    required this.count,
-    required this.color,
-  });
-
-  final String emoji;
-  final String label;
-  final String count;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.20)),
-        ),
-        child: Column(
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 18)),
-            const SizedBox(height: 2),
-            Text(
-              count,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
-            ),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10.5,
-                color: color.withValues(alpha: 0.8),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

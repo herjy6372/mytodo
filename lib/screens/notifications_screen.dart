@@ -35,7 +35,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final dateLocale = LanguageRepository.instance.language.calendarLocale;
-    final dateFormat = AppLocalizations.of(context).settingsSyncLastFormat;
+    final dateFormat = AppLocalizations.of(context).dateTimeFormat;
 
     return Scaffold(
       appBar: AppBar(

@@ -8,9 +8,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mytodo/models/todo.dart';
 import 'package:mytodo/models/user_profile.dart';
+import 'package:mytodo/services/ad_service.dart';
 import 'package:mytodo/services/daily_notification_service.dart';
 
 void main() {
+  test('배너 숨김은 24시간 안에서만 유효하다', () {
+    final now = DateTime(2026, 12, 8, 12);
+    DateTime? check(Duration d) =>
+        AdService.activeBannerBreak(now.add(d), now);
+    expect(AdService.activeBannerBreak(null, now), isNull);
+    expect(check(const Duration(hours: 24)), isNotNull);
+    expect(check(Duration.zero), isNull);
+    expect(check(const Duration(hours: 25)), isNull);
+  });
+
   group('TodoCategory', () {
     test('fromName 은 알려진 이름을 올바른 카테고리로 변환한다', () {
       expect(TodoCategory.fromName('work'), TodoCategory.work);
@@ -33,13 +44,6 @@ void main() {
     test('fromCode 는 알 수 없는 코드(예: 구버전 GUEST)를 일반으로 처리한다', () {
       expect(UserRole.fromCode('GUEST'), UserRole.normal);
       expect(UserRole.fromCode(null), UserRole.normal);
-    });
-
-    test('클라우드 동기화는 베타·관리자만 가능하다', () {
-      expect(UserRole.beta.canSync, isTrue);
-      expect(UserRole.admin.canSync, isTrue);
-      expect(UserRole.pro.canSync, isFalse);
-      expect(UserRole.normal.canSync, isFalse);
     });
 
     test('Pro 기능은 프로 이상 등급에서 가능하다', () {

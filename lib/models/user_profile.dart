@@ -4,8 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 ///
 /// 기능 접근 권한 요약:
 ///   normal  → 할일·그래프·기분·가계부·타이머·세계시각·테마·언어
-///   pro     → normal 과 동일 (클라우드 동기화 제외)
-///   beta    → pro  + 클라우드 동기화
+///   pro     → normal 과 동일 + 광고 없음
+///   beta    → pro  + 베타 기능
 ///   admin   → 모든 기능
 ///   student → normal 과 동일 (만 14세 미만, Beta·Pro 부여 불가)
 enum UserRole {
@@ -28,9 +28,6 @@ enum UserRole {
   }
 
   // ── 기능별 접근 권한 ────────────────────────────────────────────
-
-  /// 클라우드 동기화 — Beta·Admin 전용 (Pro 는 제외).
-  bool get canSync => this == UserRole.beta || this == UserRole.admin;
 
   /// Pro 등급 여부 — Pro·Beta·Admin. (기분·가계부·테마는 모든 등급에 개방)
   bool get canUsePro =>

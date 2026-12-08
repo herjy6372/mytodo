@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data/auth_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/welcome_banner.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -13,13 +14,11 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static const _privacyUrl =
-      'https://www.notion.so/herjy6372/350255869d0a80ad8ed8e72cc2e05cf2?source=copy_link';
 
   bool _loading = false;
 
   Future<void> _openPrivacy() async {
-    await launchUrl(Uri.parse(_privacyUrl),
+    await launchUrl(Uri.parse(AppLocalizations.of(context).privacyUrl),
         mode: LaunchMode.externalApplication);
   }
 
@@ -89,11 +88,13 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.isKorean ? '로그인' : 'Sign In')),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const WelcomeBanner(),
+              const SizedBox(height: 16),
               Container(
                 width: 84,
                 height: 84,
@@ -113,8 +114,8 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 4),
               Text(
                 l.isKorean
-                    ? '계정으로 로그인하면 여러 기기에서\n할 일이 자동으로 동기화됩니다.'
-                    : 'Sign in to automatically sync your tasks\nacross multiple devices.',
+                    ? '로그인하면 할 일, 가계부, 메모 등\n모든 기능을 쓸 수 있어요.'
+                    : 'Sign in to use every feature,\nincluding tasks, budget and memos.',
                 style: TextStyle(
                   color: scheme.onSurfaceVariant,
                   fontSize: 13,
@@ -157,7 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Text(l.loginWithoutLogin),
                 ),
               ),
-              // 로그인 없이 사용 시 안내
+              // 기록 저장 위치 안내
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -173,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        l.loginNoSyncWarning,
+                        l.loginLocalOnlyNotice,
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,
@@ -184,7 +185,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 32),
               Center(
                 child: TextButton(
                   onPressed: _openPrivacy,

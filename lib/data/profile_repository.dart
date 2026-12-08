@@ -448,7 +448,7 @@ class ProfileRepository extends ChangeNotifier {
       debugPrint('pro_requests 삭제 실패: $e');
     }
 
-    // 4-1-1. 응원 애니메이션 의견 삭제
+    // 4-1-1. 응원 애니메이션 의견 삭제 (1.6.8 에서 보낸 의견 — 1.7.0 에서 기능 종료)
     try {
       final fb = await _db
           .collection('cheer_feedback')

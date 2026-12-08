@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_localizations.dart';
 import '../data/parent_consent_repository.dart';
 import '../data/profile_repository.dart';
 
@@ -19,8 +20,6 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  static const _privacyUrl =
-      'https://www.notion.so/herjy6372/350255869d0a80ad8ed8e72cc2e05cf2?source=copy_link';
 
   // step: 0 = 생일+동의, 1 = 국가선택, 2 = 보호자 정보 (만 14세 미만)
   late int _step = widget.initialStep;
@@ -67,7 +66,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _openPrivacy() async {
-    await launchUrl(Uri.parse(_privacyUrl),
+    await launchUrl(Uri.parse(AppLocalizations.of(context).privacyUrl),
         mode: LaunchMode.externalApplication);
   }
 

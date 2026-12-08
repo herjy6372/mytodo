@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,10 +33,11 @@ import 'services/ad_service.dart';
 import 'services/alarm_ring_service.dart';
 import 'services/daily_notification_service.dart';
 import 'services/notification_service.dart';
-import 'services/sync_service.dart';
+import 'services/support_purchase_service.dart';
 import 'services/widget_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/paw_background.dart';
+import 'widgets/welcome_banner.dart';
 
 /// 알림 탭 → 화면 이동에 사용하는 전역 네비게이터 키.
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -56,8 +56,6 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-    SyncService.instance.backend =
-        FirebaseSyncBackend(FirebaseFirestore.instance);
   } catch (e, st) {
     debugPrint('Firebase 초기화 실패: $e\n$st');
   }
@@ -73,10 +71,12 @@ Future<void> main() async {
   await WorldClockRepository.instance.load();
   await AuthRepository.instance.load();
   await ProfileRepository.instance.init();
-  await SyncService.instance.load();
   await ThemeRepository.instance.load();
   await HomeMenuRepository.instance.load();
   await CheerRepository.instance.load();
+  await WelcomeBanner.load();
+  await SupportPurchaseService.instance.load();
+  await AdService.instance.load();
   await LanguageRepository.instance.load();
 
   // 할 일·기분·가계부 데이터 변경 시 일일 알림 재예약
@@ -167,6 +167,8 @@ class _MyTodoAppState extends State<MyTodoApp> with WidgetsBindingObserver {
       TodoRepository.instance.reload();
       WidgetService.publishAll();
       AlarmRingService.instance.onResume();
+      SupportPurchaseService.instance.refresh();
+      AdService.instance.onResume();
     }
   }
 

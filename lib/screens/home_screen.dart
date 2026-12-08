@@ -21,6 +21,7 @@ import '../widgets/cheer_banner.dart';
 import '../widgets/home_menu_items.dart';
 import '../widgets/keep_words.dart';
 import '../widgets/rounded_menu_button.dart';
+import '../widgets/welcome_banner.dart';
 import 'alarm_screen.dart';
 import 'calendar_screen.dart';
 import 'backup_screen.dart';
@@ -317,8 +318,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final loggedIn = _auth.isLoggedIn;
     final role = _profile.role;
     final profile = _profile.profile;
-    // Beta·Admin: 클라우드 동기화·건강 기능 사용 가능
-    final isBetaOrAdmin = loggedIn && role.canUseBeta;
 
     final themeChoice = ThemeRepository.instance.choice;
     // 테마 배경색과 그래디언트 상단색을 통일 (커스텀 테마는 패턴 배경색과 동일)
@@ -411,12 +410,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 // 안내 배너 — 상황별로 한 줄만 간결하게
                 const SizedBox(height: 4),
-                if (isBetaOrAdmin)
-                  _NoticeBar(
-                    emoji: '🧪',
-                    text: l.bannerBetaSync,
-                  )
-                else if (!loggedIn)
+                const WelcomeBanner(),
+                if (!loggedIn)
                   _NoticeBar(
                     emoji: '🔐',
                     text: l.homeGuestBannerTitle,

@@ -19,8 +19,6 @@ class ProfileEditScreen extends StatefulWidget {
 }
 
 class _ProfileEditScreenState extends State<ProfileEditScreen> {
-  static const _privacyUrl =
-      'https://www.notion.so/herjy6372/350255869d0a80ad8ed8e72cc2e05cf2?source=copy_link';
 
   late final TextEditingController _nicknameCtrl;
   late final TextEditingController _countryCodeCtrl;
@@ -200,7 +198,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
   Future<void> _openPrivacy() async {
     final failMsg = AppLocalizations.of(context).profileBrowserFail;
-    final ok = await launchUrl(Uri.parse(_privacyUrl),
+    final ok = await launchUrl(Uri.parse(AppLocalizations.of(context).privacyUrl),
         mode: LaunchMode.externalApplication);
     if (!ok) _snack(failMsg);
   }

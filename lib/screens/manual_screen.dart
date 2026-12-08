@@ -96,14 +96,6 @@ class ManualScreen extends StatelessWidget {
                 '작성 화면을 나가면 자동으로 저장됩니다.',
           ),
           _FeatureCard(
-            icon: Icons.cloud_sync_rounded,
-            color: const Color(0xFF6C5CE7),
-            title: '클라우드 동기화 (베타)',
-            description: '여러 기기에서 할 일 데이터를 자동으로 동기화하며, '
-                '수동 백업·복원 기능도 지원합니다. 현재 테스트 중인 기능이라 '
-                '일부 사용자에게만 제공되며, 오류가 있을 수 있습니다.',
-          ),
-          _FeatureCard(
             icon: Icons.format_size_rounded,
             color: const Color(0xFF22B6A0),
             title: '글자 크기 (큰 글씨 모드)',

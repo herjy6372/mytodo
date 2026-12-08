@@ -72,20 +72,6 @@ class AppLocalizations {
   String get menuTimer      => _t('타이머',       'Timer',       'タイマー',   'Timer',        'Hẹn giờ');
   String get menuWorldClock => _t('세계시각',     'World Clock', '世界時計',   'World Clock',  'Giờ thế giới');
 
-  String get bannerBetaSync => _t(
-    '동기화 기능이 베타(테스트) 기능으로 사용되며 백업 및 복원이 원활히 진행되지 않을 수 있습니다.',
-    'Sync is a beta feature. Backup and restore may not work perfectly.',
-    '同期機能はベータ版です。バックアップと復元が正常に動作しない場合があります。',
-    'Ang sync ay isang beta feature. Maaaring hindi gumana nang maayos ang backup at restore.',
-    'Tính năng đồng bộ đang ở giai đoạn beta. Sao lưu và khôi phục có thể không hoạt động hoàn hảo.',
-  );
-  String get bannerNoSync => _t(
-    '동기화 기능이 없으므로 기록이 삭제되지 않도록 주의하시길 바랍니다.',
-    'No sync available. Be careful not to lose your records.',
-    '同期機能がありません。記録が消えないよう注意してください。',
-    'Walang sync. Mag-ingat na huwag mawala ang iyong mga tala.',
-    'Không có đồng bộ. Hãy cẩn thận để không mất dữ liệu.',
-  );
   String get bannerLoginRequired => _t(
     '로그인 후 앱 기능을 사용하실 수 있습니다.',
     'Sign in to use app features.',
@@ -94,7 +80,17 @@ class AppLocalizations {
     'Đăng nhập để sử dụng các tính năng ứng dụng.',
   );
   String get homeGuestBannerTitle => _t('로그인하면 모든 기능을 쓸 수 있어요', 'Sign in to use every feature', 'ログインするとすべての機能を使えます', 'Mag-sign in para magamit ang lahat ng feature', 'Đăng nhập để dùng mọi tính năng');
-  String get homeGuestBannerSub => _t('지금은 기록이 이 기기에만 저장돼요', 'For now, records are saved only on this device', '現在、記録はこの端末にのみ保存されます', 'Sa ngayon, sa device na ito lang naka-save ang mga tala', 'Hiện tại dữ liệu chỉ được lưu trên thiết bị này');
+  String get homeGuestBannerSub => _t('할 일, 가계부, 기분 기록을 시작해 보세요', 'Start your tasks, budget and mood records', 'タスク・家計簿・気分の記録を始めましょう', 'Simulan ang mga gawain, budget at mood', 'Bắt đầu ghi công việc, chi tiêu và tâm trạng');
+  String get welcomeBannerTitle => _t('나의 할 일 앱을 설치를 해주셔서 감사드립니다.', 'Thank you for installing My To-Do.', 'マイToDoをインストールしていただきありがとうございます。', 'Salamat sa pag-install ng Aking Gawain.', 'Cảm ơn bạn đã cài đặt Công Việc Của Tôi.');
+  String get welcomeBannerSub => _t('눌러서 사용 방법과 오류 제보 안내 보기', 'Tap for how to use the app and report problems', 'タップして使い方と不具合の報告方法を見る', 'I-tap para sa gabay at pag-report ng problema', 'Chạm để xem cách dùng và báo lỗi');
+  String get bannerBreakTitle => _t('24시간 동안 배너 없애기', 'Hide banners for 24 hours', '24時間バナーを非表示', 'Itago ang banner nang 24 oras', 'Ẩn banner trong 24 giờ');
+  String get bannerBreakSubtitle => _t('짧은 광고 영상을 끝까지 보면 배너가 사라져요', 'Watch one short video ad to the end', '短い動画広告を最後まで見ると非表示になります', 'Panoorin nang buo ang isang maikling video ad', 'Xem hết một video quảng cáo ngắn');
+  String get bannerBreakActiveTitle => _t('배너를 숨기고 있어요', 'Banners are hidden', 'バナーを非表示中', 'Nakatago ang banner', 'Đang ẩn banner');
+  String bannerBreakUntil(String d) => _t('$d까지', 'Until $d', '$d まで', 'Hanggang $d', 'Đến $d');
+  String get bannerBreakDone => _t('24시간 동안 배너가 나오지 않아요.', 'Banners are hidden for 24 hours.', '24時間バナーは表示されません。', 'Nakatago ang banner nang 24 oras.', 'Banner được ẩn trong 24 giờ.');
+  String get bannerBreakNotDone => _t('영상을 끝까지 봐야 배너가 사라져요.', 'Watch the video to the end to hide banners.', '動画を最後まで見ると非表示になります。', 'Tapusin ang video para maitago ang banner.', 'Hãy xem hết video để ẩn banner.');
+  String get settingsAdRemovalTitle => _t('개발자 후원하고 광고 없애기', 'Support the developer, remove ads', '開発者を応援して広告を削除', 'Suportahan ang developer, alisin ang ads', 'Ủng hộ nhà phát triển, xóa quảng cáo');
+  String get settingsAdRemovalSubtitle => _t('한 번 결제하면 광고가 계속 사라져요', 'One payment removes ads for good', '一度の購入で広告がなくなります', 'Isang bayad lang, wala nang ads', 'Thanh toán một lần, không còn quảng cáo');
   String get homeLocalOnlyBanner => _t('기록은 이 기기에만 저장돼요 · 백업 파일 만들기', 'Records stay on this device · Make a backup file', '記録はこの端末にのみ保存 · バックアップを作成', 'Sa device na ito lang naka-save · Gumawa ng backup', 'Dữ liệu chỉ lưu trên máy này · Tạo bản sao lưu');
   String get menuLockedMessage => _t('로그인하면 쓸 수 있는 기능이에요', 'Sign in to use this feature', 'ログインすると使える機能です', 'Mag-sign in para magamit ito', 'Đăng nhập để dùng tính năng này');
   String get menuLockedAction => _t('로그인', 'Sign in', 'ログイン', 'Mag-sign in', 'Đăng nhập');
@@ -107,11 +103,11 @@ class AppLocalizations {
 
   String get settingsAccountLoginRequired => _t('로그인이 필요합니다', 'Sign in required', 'ログインが必要です', 'Kailangan mag-sign in', 'Yêu cầu đăng nhập');
   String get settingsAccountLoginHint     => _t(
-    '로그인하면 클라우드 동기화를 사용할 수 있어요.',
-    'Sign in to enable cloud sync.',
-    'ログインするとクラウド同期が利用できます。',
-    'Mag-sign in para ma-enable ang cloud sync.',
-    'Đăng nhập để bật đồng bộ đám mây.',
+    '로그인하면 모든 기능을 쓸 수 있어요.',
+    'Sign in to use every feature.',
+    'ログインするとすべての機能を使えます。',
+    'Mag-sign in para magamit ang lahat ng feature.',
+    'Đăng nhập để dùng mọi tính năng.',
   );
   String get settingsSignIn  => _t('로그인',   'Sign In',   'ログイン',   'Mag-sign In',   'Đăng nhập');
   String get settingsSignOut => _t('로그아웃', 'Sign Out',  'ログアウト', 'Mag-sign Out',  'Đăng xuất');
@@ -125,70 +121,7 @@ class AppLocalizations {
     'Bạn có chắc muốn đăng xuất không?',
   );
 
-  String get settingsSectionSync  => _t('클라우드 동기화', 'Cloud Sync',    'クラウド同期',  'Cloud Sync',   'Đồng bộ đám mây');
-  String get settingsSyncAuto     => _t('자동 동기화',    'Auto Sync',     '自動同期',      'Auto Sync',    'Tự động đồng bộ');
-  String get settingsSyncOff      => _t(
-    '꺼짐 · 켜면 자동으로 백업됩니다.',
-    'Off · Enable to auto-backup.',
-    'オフ · オンにすると自動バックアップされます。',
-    'Off · I-on para mag-auto-backup.',
-    'Tắt · Bật để tự động sao lưu.',
-  );
-  String get settingsSyncBusy     => _t('동기화 중...',  'Syncing...',    '同期中...',     'Nag-sisync...','Đang đồng bộ...');
-  String get settingsSyncNever    => _t(
-    '켜짐 · 아직 동기화한 적이 없습니다.',
-    'On · Never synced yet.',
-    'オン · まだ同期していません。',
-    'On · Hindi pa na-sync.',
-    'Bật · Chưa từng đồng bộ.',
-  );
-
-  String get settingsSyncLastFormat  => _t('y.M.d HH:mm', 'M/d/y HH:mm', 'y/M/d HH:mm', 'M/d/y HH:mm', 'd/M/y HH:mm');
-  String get settingsSyncLastLocale  => _t('ko_KR', 'en_US', 'ja_JP', 'en_US', 'vi_VN');
-  String settingsSyncLast(String d)  => _t('마지막 동기화: $d', 'Last sync: $d', '最終同期: $d', 'Huling sync: $d', 'Đồng bộ lần cuối: $d');
-
-  String get settingsSyncBackup        => _t('백업',   'Backup',  'バックアップ', 'I-backup',  'Sao lưu');
-  String get settingsSyncRestore       => _t('복원',   'Restore', '復元',        'I-restore', 'Khôi phục');
-  String get settingsSyncRestoreTitle  => _t('클라우드에서 복원', 'Restore from Cloud', 'クラウドから復元', 'I-restore mula sa Cloud', 'Khôi phục từ đám mây');
-  String get settingsSyncRestoreConfirm => _t(
-    '현재 기기의 모든 할 일이 클라우드 저장본으로 덮어써집니다. 진행할까요?',
-    'All tasks on this device will be overwritten with the cloud data. Continue?',
-    'このデバイスのすべてのタスクがクラウドデータで上書きされます。続けますか？',
-    'Lahat ng tasks sa device na ito ay papalitan ng cloud data. Ituloy?',
-    'Tất cả công việc trên thiết bị này sẽ bị ghi đè bằng dữ liệu đám mây. Tiếp tục?',
-  );
-  String get settingsSyncRestoreSuccess => _t('클라우드에서 복원 완료.', 'Restored from cloud.', 'クラウドから復元完了。', 'Na-restore mula sa cloud.', 'Đã khôi phục từ đám mây.');
-  String settingsSyncRestoreFail(String e) => _t('복원 실패: $e', 'Restore failed: $e', '復元失敗: $e', 'Nabigo ang restore: $e', 'Khôi phục thất bại: $e');
-
-  // 백업 통계 카드
-  String get syncBackupMetaTitle   => _t('마지막 백업 내역', 'Last Backup Summary', '最終バックアップ内容', 'Huling Backup', 'Tóm tắt sao lưu cuối');
-  String get syncBackupTodos       => _t('할 일', 'To-Do', 'タスク', 'Gawain', 'Công việc');
-  String get syncBackupMoods       => _t('기분 한줄', 'Mood', '気分メモ', 'Mood', 'Tâm trạng');
-  String get syncBackupLedger      => _t('가계부', 'Budget', '家計簿', 'Budget', 'Chi tiêu');
-  String syncBackupCount(int n)    => _t('$n개', '$n items', '$n件', '$n', '$n mục');
-  String get syncBackupDateFormat  => _t('y년 M월 d일 HH:mm', 'MMM d, y · HH:mm', 'y年M月d日 HH:mm', 'MMM d, y · HH:mm', 'd/M/y HH:mm');
-  String get syncBackupDateLocale  => _t('ko_KR', 'en_US', 'ja_JP', 'en_US', 'vi_VN');
-
-  // 복원 경고
-  String get syncRestoreWarning    => _t(
-    '⚠️ 복원 기능을 사용할 시 기기의 기존 파일들이 모두 삭제됩니다.\n복원 완료 후 클라우드 백업도 삭제됩니다.',
-    '⚠️ Restoring will delete all existing local data.\nThe cloud backup will also be removed after restore.',
-    '⚠️ 復元すると既存のローカルデータがすべて削除されます。\n復元完了後、クラウドバックアップも削除されます。',
-    '⚠️ Ang pagpapanumbalik ay magtatanggal ng lahat ng lokal na data.\nAng cloud backup ay matatanggal din pagkatapos ng restore.',
-    '⚠️ Khôi phục sẽ xóa toàn bộ dữ liệu cục bộ.\nSao lưu đám mây cũng sẽ bị xóa sau khi khôi phục.',
-  );
-  String get syncRestoreOk         => _t('OK, 진행', 'OK, Proceed', 'OK、進める', 'OK, Ituloy', 'OK, Tiếp tục');
-  String get syncRestoreNo         => _t('NO, 취소', 'NO, Cancel', 'NO、キャンセル', 'NO, Kanselahin', 'NO, Hủy');
-
-  // 테스트 진행 중 안내
-  String get syncTestingNotice     => _t(
-    '백업·복원 기능은 현재 베타 테스트 단계입니다.\n중요한 데이터는 별도로 보관해 주세요.',
-    'Backup & restore is currently in beta testing.\nPlease keep separate copies of important data.',
-    'バックアップ・復元機能は現在ベータテスト段階です。\n重要なデータは別途保管してください。',
-    'Ang backup at restore ay nasa beta testing pa.\nMangyaring mag-ingat ng hiwalay na kopya ng data.',
-    'Sao lưu và khôi phục đang trong giai đoạn beta.\nVui lòng giữ bản sao riêng của dữ liệu quan trọng.',
-  );
-
+  String get dateTimeFormat => _t('y.M.d HH:mm', 'M/d/y HH:mm', 'y/M/d HH:mm', 'M/d/y HH:mm', 'd/M/y HH:mm');
   String get settingsSectionNotifThemeLang => _t(
     '알림 / 테마 / 언어', 'Notifications / Theme / Language', '通知 / テーマ / 言語', 'Notipikasyon / Tema / Wika', 'Thông báo / Giao diện / Ngôn ngữ',
   );
@@ -264,14 +197,18 @@ class AppLocalizations {
     'I-record at pamahalaan ang iyong mga gawain.',
     'Ghi lại và quản lý công việc của bạn.',
   );
+  /// 개인정보 처리방침 (설정 화면과 같은 페이지)
+  String get privacyUrl => isKorean
+      ? 'https://herjy6372.github.io/todolist/index.html'
+      : 'https://herjy6372.github.io/todolist/index_en.html';
   String get loginWithGoogle    => _t('구글로 로그인', 'Sign in with Google', 'Googleでログイン', 'Mag-sign in gamit ang Google', 'Đăng nhập bằng Google');
   String get loginWithoutLogin  => _t('로그인 없이 사용', 'Use without signing in', 'ログインなしで使用', 'Gumamit nang walang pag-sign in', 'Sử dụng không cần đăng nhập');
-  String get loginNoSyncWarning => _t(
-    '로그인 없이 사용하면 데이터가 기기에만 저장됩니다.\n앱 삭제 시 모든 기록이 사라집니다.',
-    'Without signing in, data is stored locally only.\nAll records will be lost if you uninstall the app.',
-    'ログインなしで使用すると、データはデバイスにのみ保存されます。\nアンインストール時にすべての記録が失われます。',
-    'Kung wala kang pag-sign in, ang data ay lokal lang naka-save.\nMawawala ang lahat ng tala kapag na-uninstall ang app.',
-    'Không đăng nhập, dữ liệu chỉ lưu trên thiết bị.\nTất cả dữ liệu sẽ mất khi gỡ cài đặt ứng dụng.',
+  String get loginLocalOnlyNotice => _t(
+    '기록은 로그인해도 이 기기에만 저장돼요.\n앱 삭제·휴대폰 변경 전에 설정 → 기록 백업에서 파일로 저장해 주세요.',
+    'Records stay on this device, even when signed in.\nBefore uninstalling or changing phones, save a backup file in Settings.',
+    'ログインしても記録はこの端末にのみ保存されます。\n削除や機種変更の前に、設定でバックアップファイルを保存してください。',
+    'Sa device na ito lang naka-save ang mga tala kahit naka-sign in.\nBago mag-uninstall o magpalit ng phone, mag-save ng backup file sa Settings.',
+    'Dữ liệu chỉ lưu trên máy này, kể cả khi đã đăng nhập.\nTrước khi gỡ ứng dụng hoặc đổi máy, hãy lưu tệp sao lưu trong Cài đặt.',
   );
 
   // ── 할 일 목록 화면 ──────────────────────────────────────────────────────
