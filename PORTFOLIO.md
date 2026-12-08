@@ -2,7 +2,7 @@
 > **개발 기간:** 2026.04 ~ 진행중 (개인 프로젝트, 1인 개발)
 > **플랫폼:** Android (Google Play Store 비공개 테스트) / iOS
 > **패키지명:** com.terablack.mytodo
-> **현재 버전:** 1.6.8+48
+> **현재 버전:** 1.7.0+49 (출시 준비 완료, 2026년 12월 15일 이후 정식 공개 예정)
 
 ---
 
@@ -74,9 +74,6 @@
 - **홈 화면 위젯 (Android / iOS)**
   - 할 일 체크, 일별·연간 완료 현황, 기분·가계부·메모·타이머·세계시각 위젯 9종
 
-- **클라우드 동기화 (Beta·Admin 전용)**
-  - Firebase Auth(Google 로그인) + Firestore로 기기 간 데이터 백업/복원
-
 - **알림 · 공휴일**
   - 로컬 푸시(일일 알림), 한국/일본 공휴일 자동 반영
 
@@ -90,7 +87,7 @@
 
 - **삭제 되돌리기 · 백업 파일**
   - 할 일·메모·가계부·기분 기록 삭제 후 6초간 "되돌리기"
-  - 기록·설정을 JSON 백업 파일로 내보내고(공유 시트) 불러오기 — 동기화가 없는 등급도 기기 변경 가능
+  - 기록·설정을 JSON 백업 파일로 내보내고(공유 시트) 불러오기 — 모든 등급이 기기를 바꿀 때 사용
 
 - **보호자 동의 (만 14세 미만)**
   - 학생(Student) 등급 대상 보호자 동의 플로우(`parent_consent`)
@@ -103,7 +100,7 @@
 | Normal | 할 일·그래프·기분·가계부·타이머·세계시각·알람·메모·테마·언어 |
 | Student | Normal과 동일 (만 14세 미만, Beta·Pro 부여 불가) |
 | Pro | Normal과 동일 (1.6.1부터 기분·가계부·테마를 모든 등급에 개방) |
-| Beta | Normal + 클라우드 동기화 |
+| Beta | Normal과 동일, 광고 없음 (클라우드 동기화는 1.7.0에서 종료) |
 | Admin | 모든 기능 + 공지 작성·회원 등급 관리 |
 
 ---
@@ -127,7 +124,8 @@ lib/
 │   ├── auth_repository.dart
 │   └── ...
 ├── services/
-│   ├── sync_service.dart            # Firebase 동기화
+│   ├── ad_service.dart              # 광고 동의·배너·보상형 광고
+│   ├── backup_service.dart          # JSON 백업 파일
 │   ├── notification_service.dart / daily_notification_service.dart
 │   ├── korean_holiday_service.dart / japanese_holiday_service.dart
 │   └── permission_service.dart
@@ -137,7 +135,7 @@ lib/
 └── widgets/
 ```
 
-- **권한 매핑을 모델 레이어에 집중:** `UserRole` enum이 `canSync` / `canUsePro` / `canUseBeta` / `canEditAnnouncements` / `canManageUsers` 같은 getter로 등급-기능 매핑을 캡슐화 — 화면마다 권한 체크 로직을 흩어놓지 않고 `role.canSync` 한 줄로 판단
+- **권한 매핑을 모델 레이어에 집중:** `UserRole` enum이 `canUsePro` / `canUseBeta` / `canEditAnnouncements` / `canManageUsers` 같은 getter로 등급-기능 매핑을 캡슐화 — 화면마다 권한 체크 로직을 흩어놓지 않고 `role.canUsePro` 한 줄로 판단
 - **도메인별 Repository 분리:** 할 일·가계부·기분·프로필·테마·언어·세계시각·공지·보호자동의를 각각 독립된 Repository로 분리해, 로컬 저장(SharedPreferences)과 Firebase 연동을 도메인 단위로 관리
 
 ---
@@ -190,7 +188,7 @@ lib/
 
 ---
 
-## 🔧 7. 추가 업데이트 (v1.6.0 ~ v1.6.8)
+## 🔧 7. 추가 업데이트 (v1.6.0 ~ v1.7.0)
 
 ### 🧩 1) 메모 · 알람 · 홈 화면 위젯 (v1.6.0)
 - 메모 기능과 알람(아침 깨우기·잘 때·일반) 추가
@@ -271,3 +269,14 @@ lib/
 - **의견 수집 (Beta, 1.7.0에서 종료)** — 설정 → 응원 팀에서 의견과 YouTube 링크(https·YouTube 주소만)를 `cheer_feedback` 컬렉션에 저장하고 운영자 알림 전송. 보안 규칙으로 본인 uid·필드 목록·길이·서버 시간을 검사하고, 회원 탈퇴 때 함께 삭제
 - **출시** — 버전 `1.6.8+48`로 난독화한 App Bundle을 비공개 테스트 트랙에 올려 Google 검토 중 (1.6.7 변경 사항 포함)
 - 1.6.7 ~ 1.6.8 정리 글: [나의 할 일 1.6.7 ~ 1.6.8 업데이트 정리](https://herjy6372.github.io/blog/ko/posts/mytodo-updates-1-6-8/)
+
+### 🙏 13) 설치 감사 배너 · 24시간 배너 없애기 · 동기화 종료 (v1.7.0)
+- **설치 감사 배너 · 사용 안내** — `WelcomeBanner`를 홈과 로그인 화면에 두고, 누르거나 닫으면 다시 나오지 않도록 저장. 안내 화면에서 사용 방법을 보고, 앱 버전과 기기 정보가 미리 채워진 메일로 오류를 제보할 수 있음
+- **24시간 배너 없애기** — AdMob 보상형 광고를 끝까지 보면 24시간 동안 배너를 숨김. 영상이 준비됐을 때만 설정에 메뉴를 보여 주고, 시간이 지나면 타이머와 앱 복귀 시점 확인으로 배너를 다시 붙임. 기기 시계를 바꿔 24시간보다 길게 남은 값은 무시하며 단위 테스트로 확인
+- **클라우드 동기화 종료** — 베타·관리자 전용이던 `sync_service.dart`와 `canSync` 권한을 제거하고 JSON 백업 파일로 일원화. 예전 클라우드 기록은 회원 탈퇴 때 계속 삭제
+- **응원 의견 보내기 종료** — 화면과 저장 코드를 없애고, Firestore 보안 규칙에서도 `cheer_feedback` 새 문서 작성을 차단 (본인·관리자의 조회와 삭제만 허용)
+- **후원 결제 준비** — `in_app_purchase`로 일회성 후원과 광고 제거, 구매 복원, 환불 반영 흐름을 구현. Play 상품을 등록하지 않아 메뉴는 숨겨져 있고 공개는 보류
+- **수정** — 로그인·온보딩·프로필 화면의 열리지 않던 개인정보처리방침 링크를 GitHub Pages 주소로 교체, 작은 화면에서 로그인 화면 스크롤 지원
+- **검증** — 테스트 12개 통과. Android 에뮬레이터의 비로그인 상태에서 1.6.4 업데이트 설치, Google 테스트 광고, 가짜 상품으로 확인 (실제 광고·실제 결제·로그인 후 화면은 미확인)
+- **출시** — 버전 `1.7.0+49`로 난독화한 App Bundle 준비 완료. Google 프로덕션 액세스 승인을 기다리는 중이며 2026년 12월 15일 이후 정식 공개 예정
+- 1.7.0 정리 글: [나의 할 일 1.7.0 업데이트 정리](https://herjy6372.github.io/blog/ko/posts/mytodo-updates-1-7-0/)
