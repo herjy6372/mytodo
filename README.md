@@ -4,8 +4,8 @@
 
 할 일 관리를 중심으로 캘린더·통계 그래프·가계부·기분 기록·타이머·세계시각까지 한 앱에서 관리하는 **올인원 라이프 관리 Flutter 앱**입니다.
 
-> 📱 **Google Play 출시 예정** — 현재 비공개 테스트 중입니다. (Android / iOS)  
-> 🏷 **최신 버전:** 1.7.0 (빌드 49) — 출시 준비 완료, 2026년 12월 15일 이후 정식 공개 예정
+> 📱 **[Google Play에서 받기](https://play.google.com/store/apps/details?id=com.terablack.mytodo)** — 2026년 12월 9일 정식 출시 (Android). iOS는 아직 출시하지 않았습니다.  
+> 🏷 **최신 버전:** 1.7.0 (빌드 50) — 2026년 12월 9일 Google Play 정식 출시
 
 ## 스크린샷
 
