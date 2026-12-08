@@ -66,12 +66,6 @@ class PermissionService {
               title: '알림 권한',
               description: '할 일 마감 시간이 되면 알림으로 알려드립니다.',
             ),
-            SizedBox(height: 16),
-            _PermissionRow(
-              emoji: '🖼️',
-              title: '갤러리 / 사진 권한',
-              description: '프로필 사진을 갤러리에서 선택하여 변경할 때 필요합니다.',
-            ),
             SizedBox(height: 12),
             Text(
               '권한은 언제든지 기기 설정에서 변경할 수 있습니다.',

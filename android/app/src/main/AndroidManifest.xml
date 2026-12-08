@@ -1,10 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.terablack.mytodo">
 
-    <!-- 갤러리/사진 권한 (프로필 사진 변경) -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
-    <!-- Android 12 이하 갤러리 권한 -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32"/>
+    <!-- 프로필 사진은 시스템 사진 선택 도구(image_picker)로 골라 사진·저장소 권한이 필요 없음.
+         READ_MEDIA_IMAGES 를 선언하면 Google Play 정책 검사에서 막힘 -->
     <!-- 푸시(로컬) 알림 권한 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
