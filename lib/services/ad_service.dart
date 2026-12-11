@@ -290,13 +290,13 @@ class AdService extends ChangeNotifier {
   /// 홈 화면 하단 배너 광고 단위 ID.
   /// debug 빌드는 Google 테스트 광고, release 빌드는 실제 광고.
   String get homeBannerId => _bannerId(
-        android: 'ca-app-pub-7570680889732004/5486637999',
+        android: 'ca-app-pub-7570680889732004/3267091771',
         ios: 'ca-app-pub-7570680889732004/2419948960',
       );
 
   /// 할 일 목록 하단 배너 광고 단위 ID.
   String get todoListBannerId => _bannerId(
-        android: 'ca-app-pub-7570680889732004/5889962671',
+        android: 'ca-app-pub-7570680889732004/5701683420',
         ios: 'ca-app-pub-7570680889732004/8302383922',
       );
 
