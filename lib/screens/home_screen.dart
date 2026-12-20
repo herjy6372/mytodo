@@ -39,6 +39,12 @@ import 'todo_edit_screen.dart';
 import 'todo_list_screen.dart';
 import 'world_clock_screen.dart';
 
+/// 새해 인사 표시 기간: 2026-12-26 ~ 2027-01-09 (기기 시간 기준). 지나면 저절로 사라집니다.
+bool isNewYearGreetingDay(DateTime d) {
+  final day = DateTime(d.year, d.month, d.day);
+  return !day.isBefore(DateTime(2026, 12, 26)) && !day.isAfter(DateTime(2027, 1, 9));
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -467,6 +473,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
+                if (isNewYearGreetingDay(today)) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    l.homeNewYear,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.primary,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 // (1) 요약 카드 — 오늘/이번주/이번달
                 _SummaryCard(

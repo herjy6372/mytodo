@@ -42,6 +42,13 @@ class AppLocalizations {
   // ── 홈 화면 ─────────────────────────────────────────────────────────────
 
   String get homeTitle   => _t('나의 할 일', 'My To-Do', 'マイToDo', 'Aking Gawain', 'Công Việc Của Tôi');
+  String get homeNewYear => _t(
+    '🎉 Happy New Year! 새해 복 많이 받으세요',
+    '🎉 Happy New Year! Wishing you a great 2027',
+    '🎉 Happy New Year! あけましておめでとうございます',
+    '🎉 Happy New Year! Manigong Bagong Taon',
+    '🎉 Happy New Year! Chúc mừng năm mới',
+  );
 
   /// intl DateFormat 포맷 문자열
   String get homeGreetingFormat => _t(
